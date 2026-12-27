@@ -308,7 +308,7 @@ def por_capa(est, capas, dib=None):
 def es_color(l):
     """Capa recortada en Multiplicar que lleva color (no solo grises)."""
     if not l.clipping or l.kind != "pixel" or l.blend_mode.name != "MULTIPLY": return False
-    if l.name.startswith("Color "): return True
+    if l.name.startswith(("Cor ", "Color ")): return True
     im = l.topil()
     if im is None: return False
     v = np.asarray(im.convert("RGBA"))[::3, ::3]; v = v[v[..., 3] > 60][:, :3].astype(int); return len(v) > 0 and (v.max(1) - v.min(1) > 24).mean() > .05
@@ -323,7 +323,7 @@ def iguales(psd):
     def ve(g):
         for p in pilas(g):
             if p[0].is_group(): ve(p[0])
-            sal.extend(q for q in p[1:] if q.kind == "pixel" and q.blend_mode.name == "NORMAL" and q.bbox == p[0].bbox and q.name.strip() == "Color " + p[0].name.strip())
+            sal.extend(q for q in p[1:] if q.kind == "pixel" and q.blend_mode.name == "NORMAL" and q.bbox == p[0].bbox and q.name.strip() in ("Cor " + p[0].name.strip(), "Color " + p[0].name.strip()))
     ve(psd); return sal
 
 
@@ -373,7 +373,7 @@ def poner(datos, est, quitar=(), plasmar=False):
                     ch.set_data((np.where(va, f[..., k].astype(tp) * (257 if psd.depth == 16 else 1), v).astype(tp) if cual else np.round(v * (f[..., k] / np.float32(255))).astype(tp)).tobytes(), w, h, psd.depth, ver); info.length = len(ch.data) + 2
             continue
         faltan += plasmar; g = p[-1].parent
-        k = psd.create_pixel_layer(Image.fromarray(c).convert("RGBA"), name="Color " + l.name.strip(), left=l.left, top=l.top); k.blend_mode = BlendMode.NORMAL if cual else BlendMode.MULTIPLY; k.clipping = True
+        k = psd.create_pixel_layer(Image.fromarray(c).convert("RGBA"), name="Cor " + l.name.strip(), left=l.left, top=l.top); k.blend_mode = BlendMode.NORMAL if cual else BlendMode.MULTIPLY; k.clipping = True
         ult = [q for q in p if not any(q is s for s in negras)][-1] if cual else p[-1]      # la sombra general sigue encima
         psd.remove(k); g.insert([q is ult for q in g].index(True) + 1, k)
     return psd, n, faltan, tapadas

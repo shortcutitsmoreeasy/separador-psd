@@ -47,7 +47,7 @@ def falla(e):
     if isinstance(e, HTTPException): return e
     if not isinstance(e, Aviso):
         with open(os.path.join(AQUI, "errores.txt"), "a", encoding="utf8") as f: f.write(time.strftime("%d/%m/%Y %H:%M\n") + traceback.format_exc() + "\n")
-    return jsonify(error=str(e) if isinstance(e, Aviso) else "Algo fallo: %s" % e), 400
+    return jsonify(error=str(e) if isinstance(e, Aviso) else "Algo deu errado: %s" % e), 400
 
 
 @app.before_request
@@ -79,13 +79,13 @@ def leer(f):
     try:
         if f.filename.lower().endswith((".psd", ".psb")): im = PSDImage.open(f.stream).composite(force=False).convert("RGBA")
         else: im = Image.open(f.stream).convert("RGBA")
-    except Exception: raise Aviso("No pude abrir esa imagen. Usa PNG, JPG, WEBP o PSD.")
+    except Exception: raise Aviso("Não consegui abrir essa imagem. Use PNG, JPG, WEBP ou PSD.")
     a = np.array(im); al = a[..., 3]
-    if not (al > 40).any(): raise Aviso("La imagen está vacía.")
+    if not (al > 40).any(): raise Aviso("A imagem está vazia.")
     if (al > 250).mean() <= .995: return a, False
     q = chroma.quitar(a[..., :3])
-    if q is None: raise Aviso("No reconozco un fondo chroma. Pide la imagen sobre un fondo de color liso y parejo, o usa un PNG sin fondo.")
-    if not (q[0][..., 3] > 40).any(): raise Aviso("Toda la imagen es del color del fondo.")
+    if q is None: raise Aviso("Não reconheci um fundo chroma. Peça a imagem sobre um fundo de cor lisa e uniforme, ou use um PNG sem fundo.")
+    if not (q[0][..., 3] > 40).any(): raise Aviso("A imagem inteira é da cor do fundo.")
     return q[0], True
 
 
@@ -105,7 +105,7 @@ def abrir():
     with candado:
         E.clear()
         E.update(nombre=os.path.splitext(os.path.basename(f.filename))[0], tam=tam, x=x0, y=y0, p=Personaje(a[y0:y1, x0:x1].copy()), croma=mejor_chroma(a))
-    return presenta("Fondo chroma quitado. " if quitado else "")
+    return presenta("Fundo chroma removido. " if quitado else "")
 
 
 def presenta(aviso=""):
@@ -116,12 +116,12 @@ def presenta(aviso=""):
 @app.post("/hoja")
 def r_hoja():
     p = E.get("p")
-    if p is None: raise Aviso("Primero abre la imagen original.")
+    if p is None: raise Aviso("Primeiro abra a imagem original.")
     a, _ = leer(request.files["archivo"]); ped = json.loads(request.form.get("pedidas", "[]"))
     with candado:
         ps = hoja.piezas(a, esperadas=len(ped))
-        if not ps: raise Aviso("No encontré piezas en esa hoja.")
-        if len(ps) > 40: raise Aviso("Salieron %d pedazos sueltos. Pídele a Gemini las piezas completas y separadas." % len(ps))
+        if not ps: raise Aviso("Não encontrei peças nessa folha.")
+        if len(ps) > 40: raise Aviso("Saíram %d pedaços soltos. Peça ao Gemini as peças completas e separadas." % len(ps))
         res = hoja.Acomodador(p.rgba).todas([q for q in ps]); E.pop("rec", None); ks = hoja.nombrar(ps, res, ped, (p.W, p.H))
         sig = E.get("sig", 0); E["hoja"] = {sig + i: q[0] for i, q in enumerate(ps)}; E["sig"] = sig + len(ps)
     sal = []
@@ -134,7 +134,7 @@ def r_hoja():
 def receta(piezas):
     """Reconstruccion para las piezas colocadas; se guarda para no repetirla."""
     if not piezas: return None
-    if any(int(q["id"]) not in E.get("hoja", {}) for q in piezas): raise Aviso("Vuelve a subir la hoja de piezas.")
+    if any(int(q["id"]) not in E.get("hoja", {}) for q in piezas): raise Aviso("Envie a folha de peças de novo.")
     llave = json.dumps(piezas, sort_keys=True)
     if E.get("rec", (None,))[0] != llave:
         E["rec"] = (llave, hoja.Reconstruccion(E["p"], [(int(q["k"]), E["hoja"][int(q["id"])], np.float32(q["m"]).reshape(2, 3)) for q in piezas]))
@@ -191,7 +191,7 @@ def r_orden():
 
 def reparto(trazos, piezas=(), orden=()):
     p = E.get("p")
-    if p is None: raise Aviso("Primero abre una imagen.")
+    if p is None: raise Aviso("Primeiro abra uma imagem.")
     rec = receta(piezas)
     s = rec.semillas([int(k) for k in orden]) if rec else np.zeros((p.h, p.w), np.uint8)
     lejos = np.zeros_like(s)
@@ -221,7 +221,7 @@ def armar(d):
     """Capas a tamano completo, de abajo hacia arriba: [(nombre, imagen, x, y)], y el lienzo ya ampliado."""
     nombres = {int(x["k"]): x["nombre"] for x in d["orden"]}
     p, r, rec = reparto(d["trazos"], d.get("piezas", ()), list(nombres))
-    if not (r > 0).any(): raise Aviso("Da al menos un trazo en cada parte.")
+    if not (r > 0).any(): raise Aviso("Faça pelo menos um traço em cada parte.")
     if rec and d.get("nuevas"):      # las piezas de la hoja van enteras: no se mezclan con los trazos de la imagen
         x0, y0, x1, y1 = caja_nueva(rec, d.get("ampliar")); tam = (int(x1 - x0), int(y1 - y0)); sal = []; ks = list(nombres)
         a_mano = {k: (im, x, y) for k, im, x, y in p.capas(p.afinar(r), ks, relleno(d))} if any(k not in rec.partes for k in ks) else {}
@@ -288,12 +288,12 @@ def escribir(nombre, tam, nodos, sombra=None, fuerza=.5, plasmar=False, color=No
         puestas.append((im, x, y, som if toca and not plasmar else None)); m = im.copy(); m.thumbnail((360, 360))
         minis.append(dict(nombre=n, grupo=" / ".join(ruta), img=b64(m)))
         sal = [psd.create_pixel_layer(limpia, name=n, left=x, top=y)]
-        if c is not None: k = psd.create_pixel_layer(Image.fromarray(c).convert("RGBA"), name="Color " + n, left=x, top=y); k.blend_mode = BlendMode.NORMAL if "foto" in color else BlendMode.MULTIPLY; k.clipping = True; sal.append(k)
+        if c is not None: k = psd.create_pixel_layer(Image.fromarray(c).convert("RGBA"), name="Cor " + n, left=x, top=y); k.blend_mode = BlendMode.NORMAL if "foto" in color else BlendMode.MULTIPLY; k.clipping = True; sal.append(k)
         if toca and not plasmar:
             c = psd.create_pixel_layer(negra, name="Sombra " + n, left=cs[0], top=cs[1]); c.opacity = round(255 * fuerza); c.clipping = True; sal.append(c)
         return sal
     for q in nodos: pon(q, [])
-    n = libre(nombre + " capas"); guardar_psd(psd, puestas, os.path.join(SALIDA, n + ".psd"))
+    n = libre(nombre + " camadas"); guardar_psd(psd, puestas, os.path.join(SALIDA, n + ".psd"))
     return dict(archivo=n + ".psd", tam=tam, capas=minis, sombras=sum(q[3] is not None for q in puestas), colores=0 if pintado else len(tono), tapadas=tapadas)
 
 
@@ -320,7 +320,7 @@ def ventana_detalle():
     d = request.get_json()
     if d.get("orden"):
         with candado: capas, tam = armar(d); cargar(E["nombre"], tam, capas)
-    mostrar("http://%s/detalle" % request.host, "Separador PSD - Recortes detallados"); return jsonify(ok=1)
+    mostrar("http://%s/detalle" % request.host, "Separador PSD - Recortes detalhados"); return jsonify(ok=1)
 
 
 def cargar(nombre, tam, capas, sombra=None, color=None):
@@ -335,7 +335,7 @@ def r_abrir_detalle():
     """Sigue con un PSD que ya esta separado en partes grandes."""
     f = request.files["archivo"]
     try: p = PSDImage.open(f.stream)
-    except Exception: raise Aviso("Aquí se abre un PSD que ya tenga las partes separadas en capas.")
+    except Exception: raise Aviso("Aqui se abre um PSD que já tenha as partes separadas em camadas.")
     capas, negras, som, tintes, W, H = [], [], sombras.viejas(p), colores.viejos(p), *p.size; pinta = np.full((H, W, 3), 255, np.uint8) if tintes else None; hay = np.zeros((H, W), np.uint8)
     if tintes: tintes += [l for l in p.descendants() if l.clipping and l.kind == "pixel" and l.blend_mode.name == "MULTIPLY" and not any(l is v for v in tintes)]      # los grises que acompanan al color
     ult = np.zeros((H, W), np.uint8)
@@ -355,9 +355,9 @@ def r_abrir_detalle():
                 if tintes: pinta[ult > 128] = 255
             if q: capas.append((l.name.strip(), *q))
     ve(p)
-    if not capas: raise Aviso("Ese PSD no tiene capas con dibujo.")
-    if len(capas) > 60: raise Aviso("Ese PSD ya tiene %d capas. Abre uno con las partes grandes." % len(capas))
-    with candado: cargar(os.path.splitext(os.path.basename(f.filename))[0].removesuffix(" capas"), (W, H), capas, np.max(negras, 0) if negras else None, colores.de_pintura(pinta, hay) if tintes else None)
+    if not capas: raise Aviso("Esse PSD não tem camadas com desenho.")
+    if len(capas) > 60: raise Aviso("Esse PSD já tem %d camadas. Abra um com as partes grandes." % len(capas))
+    with candado: cargar(os.path.splitext(os.path.basename(f.filename))[0].removesuffix(" capas").removesuffix(" camadas"), (W, H), capas, np.max(negras, 0) if negras else None, colores.de_pintura(pinta, hay) if tintes else None)
     return jsonify(ok=1)
 
 
@@ -377,7 +377,7 @@ def paleta(est): return est and {k: "#%02X%02X%02X" % tuple(c) for k, c in est["
 @app.get("/color")
 @app.get("/sombras")
 def pagina_sola():
-    with open(os.path.join(AQUI, "detalle.html"), encoding="utf8") as f: return f.read().replace("<title>Separador PSD - Recortes detallados</title>", "<title>Separador PSD - %s</title>" % ("Color" if request.path == "/color" else "Sombras"), 1)
+    with open(os.path.join(AQUI, "detalle.html"), encoding="utf8") as f: return f.read().replace("<title>Separador PSD - Recortes detalhados</title>", "<title>Separador PSD - %s</title>" % ("Cor" if request.path == "/color" else "Sombras"), 1)
 
 
 @app.post("/color/abrir")
@@ -387,11 +387,11 @@ def r_abrir_sola():
     tinta = g.ventana == "color"
     f = request.files["archivo"]; datos = f.stream.read()
     try: p = PSDImage.open(io.BytesIO(datos))
-    except Exception: raise Aviso("No pude abrir ese archivo. Aquí va un PSD con capas.")
-    if p.color_mode.name not in ("RGB", "GRAYSCALE") or p.depth not in (8, 16): raise Aviso("Ese PSD no está en RGB de 8 o 16 bits. Conviértelo a RGB y vuelve a abrirlo.")
-    if tinta and p.color_mode.name != "RGB": raise Aviso("Ese PSD está en escala de grises y ahí no cabe el color. Conviértelo a RGB y vuelve a abrirlo.")
+    except Exception: raise Aviso("Não consegui abrir esse arquivo. Aqui vai um PSD com camadas.")
+    if p.color_mode.name not in ("RGB", "GRAYSCALE") or p.depth not in (8, 16): raise Aviso("Esse PSD não está em RGB de 8 ou 16 bits. Converta para RGB e abra de novo.")
+    if tinta and p.color_mode.name != "RGB": raise Aviso("Esse PSD está em escala de cinza e ali não cabe cor. Converta para RGB e abra de novo.")
     ns = sombras.nodos(p)
-    if len(ns) > 200: raise Aviso("Ese PSD tiene %d capas sueltas. Agrúpalas y vuelve a abrirlo." % len(ns))
+    if len(ns) > 200: raise Aviso("Esse PSD tem %d camadas soltas. Agrupe-as e abra de novo." % len(ns))
     W, H = p.size; negras = sombras.viejas(p); fuera = negras + (colores.viejos(p) + colores.iguales(p) if tinta else []); som, fuerza = None, None
     if negras:
         som = np.zeros((H, W), np.uint8); fuerza = round(negras[0].opacity / 2.55)
@@ -403,13 +403,13 @@ def r_abrir_sola():
         if not l.visible: continue
         q = recorta(sombras.aplanar(pila, (W, H), fuera), 0, 0)
         if not q: continue
-        capas.append((l.name.strip() or "Capa %d" % (i + 1), *q)); sitio.append(i); lleno = (np.asarray(q[0])[..., 3] > 200).sum() / (W * H)
+        capas.append((l.name.strip() or "Camada %d" % (i + 1), *q)); sitio.append(i); lleno = (np.asarray(q[0])[..., 3] > 200).sum() / (W * H)
         if lleno > .92 or lleno > .6 and re.match(r"(fondo|fundo|background|bg)\b", l.name.strip(), re.I): fondos.append(len(capas) - 1)
         elif tinta:
             v = np.asarray(q[0])[::4, ::4]; v = v[v[..., 3] > 200][:, :3].astype(int)
             if len(v) and (v.max(1) - v.min(1) > 40).mean() > .3: conc.append(len(capas) - 1)      # ya viene pintada: multiplicarle otro color la ensucia
-    if not capas: raise Aviso("Ese PSD no tiene capas visibles con dibujo.")
-    fondos += conc; aviso = "Este PSD ya tenía color encima. Al guardar se cambia por el nuevo en las capas marcadas." if len(fuera) > len(negras) else "Dejé sin marcar las capas que ya vienen pintadas." if conc and len(fondos) < len(capas) else None
+    if not capas: raise Aviso("Esse PSD não tem camadas visíveis com desenho.")
+    fondos += conc; aviso = "Este PSD já tinha cor por cima. Ao salvar, ela é trocada pela nova nas camadas marcadas." if len(fuera) > len(negras) else "Deixei desmarcadas as camadas que já vêm pintadas." if conc and len(fondos) < len(capas) else None
     with candado: cargar(os.path.splitext(os.path.basename(f.filename))[0], (W, H), capas, som); detalles.update(datos=datos, sitio=sitio, fondos=fondos if len(fondos) < len(capas) else [], fuerza=fuerza, aviso=aviso, ext=".psb" if p._record.header.version == 2 else ".psd")
     return jsonify(ok=1)
 
@@ -419,18 +419,18 @@ def r_guardar_sombras():
     d = request.get_json(); vigente(d); o = d["sombra"]; W, H = detalles["tam"]; no = set(d.get("quitar", ()))
     with candado:
         m = sombra(o); fuerza = min(1, max(.05, float(o.get("fuerza", 50)) / 100)); pintada = o.get("modo") == "pintada"
-        if m is None or not m.any(): raise Aviso("Primero sube la sombra o dibújala.")
-        if len(no) == len(detalles["capas"]): raise Aviso("Marca al menos una capa para ponerle sombra.")
+        if m is None or not m.any(): raise Aviso("Primeiro envie a sombra ou desenhe.")
+        if len(no) == len(detalles["capas"]): raise Aviso("Marque pelo menos uma camada para receber sombra.")
         psd, n, faltan = sombras.poner(detalles["datos"], m, fuerza, {detalles["sitio"][i] for i in no}, pintada)
-        if not n: raise Aviso("La sombra no toca ninguna de las capas marcadas.")
+        if not n: raise Aviso("A sombra não toca nenhuma das camadas marcadas.")
         # vista previa del archivo, con la sombra ya puesta
         v = np.zeros((H, W, 4), np.float32); som = m[..., None] / np.float32(255) * fuerza
         for i, (_, im, x, y) in enumerate(detalles["capas"]):
             z = np.s_[y:y + im.height, x:x + im.width]; q = np.asarray(im, np.float32) / 255; a = q[..., 3:]; c = q[..., :3] * (1 if i in no else 1 - som[z]); v[z] = np.dstack([c * a + v[z][..., :3] * (1 - a), a + v[z][..., 3:] * (1 - a)])
         a = v[..., 3:]; c = v[..., :3] + 1 - a; ve = Image.fromarray(np.round(np.dstack([np.divide(v[..., :3], np.maximum(a, 1e-6)), a]) * 255).clip(0, 255).astype(np.uint8)); ve.thumbnail((1400, 1400))
         def previa(): psd._record.image_data.set_data(numpy_io.encode_image_data(psd, c if psd.color_mode.name == "RGB" else c.mean(-1, keepdims=True), a), psd._record.header)
-        previa(); psd._update_preview = lambda *a, **k: None; n_ = libre(detalles["nombre"] + (" con sombra pintada" if pintada else " con sombra")) + detalles["ext"]; psd.save(os.path.join(SALIDA, n_))
-        return jsonify(archivo=n_, tam=detalles["tam"], sombras=n, faltan=faltan, capas=[dict(nombre="Así queda", grupo="", img=b64(ve))])
+        previa(); psd._update_preview = lambda *a, **k: None; n_ = libre(detalles["nombre"] + (" com sombra pintada" if pintada else " com sombra")) + detalles["ext"]; psd.save(os.path.join(SALIDA, n_))
+        return jsonify(archivo=n_, tam=detalles["tam"], sombras=n, faltan=faltan, capas=[dict(nombre="Como fica", grupo="", img=b64(ve))])
 
 
 @app.post("/color/guardar")
@@ -438,11 +438,11 @@ def r_guardar_color():
     d = request.get_json(); vigente(d); o = d["color"]; W, H = detalles["tam"]; no = set(d.get("quitar", ()))
     with candado:
         est = color(o); pintado = o.get("modo") == "pintada"
-        if est is None: raise Aviso("Primero sube el dibujo coloreado o pinta algo a mano.")
+        if est is None: raise Aviso("Primeiro envie o desenho colorido ou pinte algo à mão.")
         no |= est.get("sin", set())
-        if len(no) == len(detalles["capas"]): raise Aviso("Marca al menos una capa para ponerle color.")
+        if len(no) == len(detalles["capas"]): raise Aviso("Marque pelo menos uma camada para receber cor.")
         psd, n, faltan, tapadas = colores.poner(detalles["datos"], est, {detalles["sitio"][i] for i in no}, pintado)
-        if not n: raise Aviso("El color no toca ninguna de las capas marcadas.")
+        if not n: raise Aviso("A cor não toca nenhuma das camadas marcadas.")
         if "foto" in est:      # lo que se ve es la imagen de Gemini, sin tener que armar otra vez lo tapado
             cs = []
             for i, (_, im, x, y) in enumerate(detalles["capas"]): cs.append(None if i in no else est["foto"][y:y + im.height, x:x + im.width])
@@ -453,12 +453,12 @@ def r_guardar_color():
             v.alpha_composite(im, (x, y))
         q = np.asarray(v, np.float32) / 255; a = q[..., 3:]; c = q[..., :3] * (1 if som is None else 1 - som[..., None] / np.float32(255) * detalles["fuerza"] / 100)
         def previa(): psd._record.image_data.set_data(numpy_io.encode_image_data(psd, c * a + 1 - a, a), psd._record.header)
-        previa(); psd._update_preview = lambda *a, **k: None; n_ = libre(detalles["nombre"] + (" con color pintado" if pintado else " con color")) + detalles["ext"]; psd.save(os.path.join(SALIDA, n_)); ve = Image.fromarray(np.round(np.dstack([c, a]) * 255).astype(np.uint8)); ve.thumbnail((1400, 1400))
-        return jsonify(archivo=n_, tam=detalles["tam"], sombras=n, faltan=faltan, tapadas=tapadas, capas=[dict(nombre="Así queda", grupo="", img=b64(ve))])
+        previa(); psd._update_preview = lambda *a, **k: None; n_ = libre(detalles["nombre"] + (" com cor pintada" if pintado else " com cor")) + detalles["ext"]; psd.save(os.path.join(SALIDA, n_)); ve = Image.fromarray(np.round(np.dstack([c, a]) * 255).astype(np.uint8)); ve.thumbnail((1400, 1400))
+        return jsonify(archivo=n_, tam=detalles["tam"], sombras=n, faltan=faltan, tapadas=tapadas, capas=[dict(nombre="Como fica", grupo="", img=b64(ve))])
 
 
 def vigente(d):
-    if d["v"] != detalles.get("v"): raise Aviso("Las piezas cambiaron. Vuelve a entrar a esta ventana para cargarlas.")
+    if d["v"] != detalles.get("v"): raise Aviso("As peças mudaram. Entre de novo nesta janela para carregá-las.")
 
 
 def pieza(d, i):
@@ -509,12 +509,12 @@ def r_pedir_sombra():
 def r_subir_sombra():
     d = json.loads(request.form["datos"]); vigente(d)
     try: rgb = np.array(Image.open(request.files["archivo"].stream).convert("RGB"))
-    except Exception: raise Aviso("No pude abrir esa imagen. Usa la que te dio Gemini, en PNG, JPG o WEBP.")
+    except Exception: raise Aviso("Não consegui abrir essa imagem. Use a que o Gemini te deu, em PNG, JPG ou WEBP.")
     with candado:
         im = np.asarray(armado(d.get("quitar", ()))); h = sombras.color(im)[1]
         m = sombras.leer(rgb, im, tuple(int(h[i:i + 2], 16) for i in (1, 3, 5)))
-        if m is None: raise Aviso("Esa imagen no coincide con tu personaje. Súbela tal como la dio Gemini, con el dibujo completo.")
-        if not ((m > 128) & (im[..., 3] > 60)).any(): raise Aviso("No encontré sombras pintadas de %s en esa imagen. Pídesela otra vez a Gemini con el prompt." % sombras.color(im)[0])
+        if m is None: raise Aviso("Essa imagem não bate com o seu personagem. Envie do jeito que o Gemini deu, com o desenho completo.")
+        if not ((m > 128) & (im[..., 3] > 60)).any(): raise Aviso("Não encontrei sombras pintadas de %s nessa imagem. Peça de novo ao Gemini com o prompt." % sombras.color(im)[0])
         detalles["sombra"] = m
     return jsonify(ok=1)
 
@@ -551,11 +551,11 @@ def r_pedir_color():
 def r_subir_color():
     d = json.loads(request.form["datos"]); vigente(d)
     try: rgb = np.array(Image.open(request.files["archivo"].stream).convert("RGB"))
-    except Exception: raise Aviso("No pude abrir esa imagen. Usa la que te dio Gemini, en PNG, JPG o WEBP.")
+    except Exception: raise Aviso("Não consegui abrir essa imagem. Use a que o Gemini te deu, em PNG, JPG ou WEBP.")
     with candado:
         est = colores.leer(rgb, np.asarray(armado(d.get("quitar", ()))))
-        if est is None: raise Aviso("Esa imagen no coincide con tu personaje. Súbela tal como la dio Gemini, con el dibujo completo.")
-        if all(max(c) - min(c) < 14 for c in est["pal"].values()): raise Aviso("Esa imagen no tiene color. ¿Subiste la que coloreó Gemini?")
+        if est is None: raise Aviso("Essa imagem não bate com o seu personagem. Envie do jeito que o Gemini deu, com o desenho completo.")
+        if all(max(c) - min(c) < 14 for c in est["pal"].values()): raise Aviso("Essa imagem não tem cor. Você enviou a que o Gemini coloriu?")
         est["cual"] and est["cual"].update(sin=set(d.get("quitar", ()))); detalles["color"] = est      # sin: capas que Gemini no vio, se quedan como estan
     return jsonify(color=paleta(est), cual=paleta(est.get("cual")))
 
@@ -579,7 +579,7 @@ def r_ver_color():
     f = min(1, 1400 / max(W, H)); t = (round(W * f), round(H * f)); im = Image.fromarray(colores.pintar(est["lab"], est["pal"], est["e"] / f, (0, 0, *t))); im.putalpha(al.resize(t)); return jsonify(mapa=b64(im))
 
 
-PELO, CARA, ATRAS = re.compile(r"cabello|pelo|mech[oó]n|flequillo", re.I), re.compile(r"cabeza|cara|rostro", re.I), re.compile(r"atr[aá]s|detr[aá]s", re.I)
+PELO, CARA, ATRAS = re.compile(r"cabelo|cabello|pelo|mecha|mech[oó]n|franja|flequillo", re.I), re.compile(r"cabe[cç]a|cabeza|cara|rosto|rostro", re.I), re.compile(r"tr[aá]s", re.I)
 
 
 def subgrupos(capas):
@@ -611,7 +611,7 @@ def r_guardar_detalle():
                 z = recorta(solo_tinta(a) if parte[k].get("tinta") else a, x + dx, y + dy)
                 if z: sal.append((parte[k].get("sub", ""), (parte[k]["nombre"], *z)))
             R.append([n, sal])
-        if not R: raise Aviso("No queda ninguna pieza para guardar.")
+        if not R: raise Aviso("Não sobrou nenhuma peça para salvar.")
         # pelo y cabeza van en un solo grupo: mechones de atras, cabeza, mechones de adelante
         nodos, i = [], 0
         while i < len(R):
@@ -625,7 +625,7 @@ def r_guardar_detalle():
                 for q in tramo[c + 1:]: todo += [x for x in q[1] if not ATRAS.search(x[1][0])]
                 nodos.append((caras[0][0], subgrupos(todo))); i = j; continue
             n, capas = R[i]; nodos.append((n, subgrupos(capas)) if len(capas) > 1 else capas[0][1]) if capas else None; i += 1
-        return jsonify(escribir(detalles["nombre"] + " detallado", detalles["tam"], nodos, sombra(d.get("sombra") or {}), min(1, max(.05, float((d.get("sombra") or {}).get("fuerza", 50)) / 100)), (d.get("sombra") or {}).get("modo") == "pintada", color(d.get("color") or {}), (d.get("color") or {}).get("modo") == "pintada"))
+        return jsonify(escribir(detalles["nombre"] + " detalhado", detalles["tam"], nodos, sombra(d.get("sombra") or {}), min(1, max(.05, float((d.get("sombra") or {}).get("fuerza", 50)) / 100)), (d.get("sombra") or {}).get("modo") == "pintada", color(d.get("color") or {}), (d.get("color") or {}).get("modo") == "pintada"))
 
 
 VERSION = "android"

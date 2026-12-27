@@ -52,10 +52,17 @@ class Personaje:
         out = np.zeros_like(s)
         if not len(nodos):
             return out
-        _, _, src = dijkstra(self.g, directed=False, indices=nodos, min_only=True, return_predecessors=True)
+        # Solo hace falta partir del borde de cada semilla. El SciPy de Android (1.8.1) tarda
+        # el cuadrado de la cantidad de puntos de partida y con las piezas de la hoja no terminaba.
+        k3 = np.ones((3, 3), np.uint8)
+        borde = (cv2.erode(s, k3) != s) | (cv2.dilate(s, k3) != s) if len(nodos) > 2000 else s > 0
+        inicio = self.idx[(s > 0) & borde]
+        if not len(inicio): inicio = nodos
+        _, _, src = dijkstra(self.g, directed=False, indices=inicio, min_only=True, return_predecessors=True)
         tabla = np.zeros(self.g.shape[0] + 1, np.uint8); tabla[nodos] = val
         r = np.where(src >= 0, tabla[np.maximum(src, 0)], 0)
         out[self.dentro] = r
+        out[s > 0] = s[s > 0]
         if (out[self.dentro] == 0).any():  # islas sueltas: a la parte mas cercana
             _, (iy, ix) = ndi.distance_transform_edt(out == 0, return_indices=True)
             out = np.where(self.dentro, out[iy, ix], 0)

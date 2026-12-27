@@ -298,7 +298,7 @@ def nombrar(ps, res, pedidas, tam):
         return (p[..., 3] > 100).sum() / max(1, cv2.contourArea(cv2.convexHull(np.concatenate(q)))) if q else 0
     llena = np.array([macizo(p) for p, _, _ in ps]); fe = np.array([.35 + .65 * v for _, v in res])
     nom = [str(q["nombre"]).lower() for q in pedidas]; es = lambda *t: np.array([any(x in q for x in t) for q in nom])
-    pelo, cab, cue, pie, bra = es("cabello", "pelo", "mech", "flequ"), es("cabeza"), es("cuerpo", "torso"), es("pierna"), es("brazo")
+    pelo, cab, cue, pie, bra = es("cabelo", "cabello", "pelo", "mech", "franja", "flequ"), es("cabeça", "cabeza"), es("corpo", "cuerpo", "torso"), es("perna", "pierna"), es("braço", "brazo")
     i, j = np.mgrid[0:n, 0:m]; C = .16 * np.abs(i - j * (n / m if n < m else 1)); u = lambda f: f[:, None] * fe[:, None]
     C = C + pelo * u(.8 * llena) + cab * u(.8 * (1 - llena)) + cue * u(1 - toca)
     def final(C):

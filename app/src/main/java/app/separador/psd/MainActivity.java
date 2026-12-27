@@ -29,7 +29,7 @@ public class MainActivity extends Activity {
         yo = this;
         FrameLayout caja = new FrameLayout(this);
         TextView espera = new TextView(this);
-        espera.setText("Abriendo Separador PSD...");
+        espera.setText("Abrindo Separador PSD...");
         espera.setPadding(40, 40, 40, 40);
         caja.addView(espera);
         setContentView(caja);
@@ -45,7 +45,7 @@ public class MainActivity extends Activity {
                     caja.addView(detalle);
                 });
             } catch (Throwable e) {
-                runOnUiThread(() -> espera.setText("No se pudo abrir:\n\n" + e));
+                runOnUiThread(() -> espera.setText("Não foi possível abrir:\n\n" + e));
             }
         }).start();
     }
@@ -135,7 +135,7 @@ public class MainActivity extends Activity {
         try (InputStream in = new FileInputStream(ruta); OutputStream out = yo.getContentResolver().openOutputStream(u)) {
             copiar(in, out);
         }
-        yo.avisar("Guardado en Descargas/SeparadorPSD: " + nombre);
+        yo.avisar("Salvo em Downloads/SeparadorPSD: " + nombre);
     }
 
     private Uri nuevo(Uri coleccion, String nombre, String tipo, String carpeta) throws IOException {
@@ -144,7 +144,7 @@ public class MainActivity extends Activity {
         v.put(MediaStore.MediaColumns.MIME_TYPE, tipo);
         v.put(MediaStore.MediaColumns.RELATIVE_PATH, carpeta);
         Uri u = getContentResolver().insert(coleccion, v);
-        if (u == null) throw new IOException("No se pudo crear " + nombre);
+        if (u == null) throw new IOException("Não foi possível criar " + nombre);
         return u;
     }
 
@@ -182,7 +182,7 @@ public class MainActivity extends Activity {
             }
             Intent i = new Intent(Intent.ACTION_SEND).setType("image/png").putExtra(Intent.EXTRA_STREAM, u)
                     .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
-            startActivity(Intent.createChooser(i, "Enviar a Gemini"));
+            startActivity(Intent.createChooser(i, "Enviar ao Gemini"));
         }
     }
 }
