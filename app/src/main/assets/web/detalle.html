@@ -1,0 +1,386 @@
+<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>Separador PSD - Recortes detallados</title>
+<style>
+*{box-sizing:border-box}[hidden]{display:none!important}html,body{height:100%;margin:0}
+:root{--tinta:#1b1725;--panel:#262033;--linea:#40384f;--papel:#f8f6fc;--violeta:#6b3fc6;--lila:#c3a8f5;--ok:#7fd6a0;--ojo:#ffbe5c;
+--tx:#ece9f3;--sua:#aba3ba;--bot:#3a3249;--bot2:#4a405d;--campo:#1b1725;--t:Bahnschrift,"Segoe UI",sans-serif}
+body{display:flex;background:var(--tinta);color:var(--tx);font:14px/1.45 "Segoe UI",sans-serif;user-select:none}
+#lado{width:348px;flex:none;background:var(--panel);display:flex;flex-direction:column}
+#lado header{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:14px 12px 14px 16px}
+h1{font:600 17px/1 var(--t);white-space:nowrap;margin:0}h2{font:600 16px/1.25 var(--t);margin:0}h3{font:600 14px/1.3 var(--t);margin:0}
+#cuerpo{flex:1;overflow:auto;padding:0 12px 16px;display:flex;flex-direction:column;gap:6px;scrollbar-width:thin;scrollbar-color:var(--linea) transparent}
+#pie{padding:12px;border-top:1px solid var(--linea);display:flex;flex-direction:column;gap:8px}
+p{margin:0;color:var(--sua);font-size:13px}b{font-weight:600}
+button{background:var(--bot);color:inherit;border:0;border-radius:7px;padding:9px 12px;font:inherit;cursor:pointer}
+button:hover:enabled{background:var(--bot2)}button:disabled{opacity:.45;cursor:default}
+button.pri{background:var(--violeta);color:#fff;font-weight:600;padding:11px 14px}button.pri:hover:enabled{background:#7d51d8}
+button.txt{background:none;padding:4px 0;color:inherit;text-decoration:underline;text-underline-offset:3px;font-size:13px;text-align:left}button.txt:hover:enabled{background:none;text-decoration-thickness:2px}
+button.ay{white-space:nowrap;flex:none;background:var(--lila);color:#231a36;font-weight:600;border-radius:99px;padding:6px 13px;font-size:13px}button.ay:hover:enabled{background:#d6c3fa}
+:focus-visible{outline:2px solid var(--lila);outline-offset:2px}
+.papel{--tx:#1f1a2b;--sua:#5f5870;--bot:#e6e0f1;--bot2:#d8cfe9;--linea:#d9d2e6;--campo:#fff;--ok:#1f8a4c;--ojo:#a85c00;background:var(--papel);color:var(--tx);border-radius:10px}
+.papel :focus-visible{outline-color:var(--violeta)}
+.fila{display:flex;gap:8px}.fila>*{flex:1}
+label.c{display:flex;gap:8px;align-items:flex-start;font-size:13px;cursor:pointer}input[type=checkbox]{accent-color:var(--violeta);width:16px;height:16px;margin:1px 0 0;flex:none}
+label.s{display:grid;grid-template-columns:1fr auto;gap:2px 8px;font-size:13px}label.s input{grid-column:1/-1;width:100%;accent-color:var(--violeta)}
+input.t,textarea,dialog input{width:100%;background:var(--campo);color:inherit;border:1px solid var(--linea);border-radius:7px;padding:8px 10px;font:inherit;font-size:13px;user-select:text}
+textarea{height:150px;font-size:12px;resize:vertical}
+details>summary{cursor:pointer;font-size:13px;color:var(--sua);padding:4px 0}details[open]>summary{margin-bottom:8px}details>.d{display:flex;flex-direction:column;gap:12px}
+.seg{display:flex;background:var(--bot);border-radius:8px;padding:3px}.seg button{flex:1;background:none;padding:7px 6px}.seg button.act{background:var(--violeta);color:#fff;font-weight:600}
+.parte{display:flex;align-items:center;gap:8px;height:36px;padding:0 4px 0 9px;border-radius:7px}.parte:hover{background:color-mix(in srgb,var(--bot) 55%,transparent)}
+.parte.act{background:var(--bot);box-shadow:inset 0 0 0 2px var(--violeta)}
+.parte i{width:15px;height:15px;border-radius:50%;flex:none}.parte .n{flex:1;background:none!important;text-align:left;padding:7px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.parte small{font-size:12px;color:var(--sua);padding-right:5px;white-space:nowrap}.parte small.si{color:var(--ok)}
+.parte .f{display:none;padding:3px 8px;font-size:11px}.parte:hover .f,.parte.act .f,.parte:focus-within .f{display:block}
+#zona{flex:1;position:relative;overflow:hidden;background:radial-gradient(#4a4457 28%,transparent 30%) 0 0/12px 12px,radial-gradient(#4a4457 28%,transparent 30%) 6px 6px/12px 12px,#575164}
+#lienzo{position:absolute;inset:0;cursor:crosshair;touch-action:none}
+#vista{position:absolute;right:14px;top:14px;display:flex;gap:4px;background:var(--panel);border-radius:10px;padding:4px}#vista button{background:none;padding:7px 11px;font-size:13px}#vista button:hover:enabled{background:var(--bot)}#vista button[aria-pressed=true]{background:var(--bot)}
+#vacio{position:absolute;inset:0;display:grid;place-items:center;padding:24px}#vacio>div{max-width:430px;padding:30px 32px;display:grid;gap:14px;justify-items:start}#vacio h2{font-size:24px}#vacio p{font-size:14.5px}
+#msj{position:absolute;left:50%;bottom:20px;transform:translateX(-50%);background:var(--tinta);padding:11px 18px;border-radius:9px;display:none;max-width:min(80%,620px);box-shadow:0 4px 18px #0007;z-index:6}
+#msj.mal{background:#8b2635}#msj.va::before{content:"";display:inline-block;width:12px;height:12px;margin-right:10px;vertical-align:-1px;border:2px solid var(--lila);border-right-color:transparent;border-radius:50%;animation:g .8s linear infinite}@keyframes g{to{transform:rotate(1turn)}}
+@media(prefers-reduced-motion:reduce){#msj.va::before{animation-duration:4s}}
+#res{position:absolute;inset:0;background:var(--tinta);padding:30px;overflow:auto;display:none;z-index:4}#res h2{font-size:22px;margin-bottom:6px;user-select:text}
+#res .fila{margin:16px 0 22px;flex-wrap:wrap}#res .fila>*{flex:none}#res .g{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:16px}#res figure{margin:0;font-size:13px}
+#res img{width:100%;height:170px;object-fit:contain;background:repeating-conic-gradient(#c6c2cf 0 25%,#b6b1c0 0 50%) 0/16px 16px;border-radius:7px}
+dialog{border:0;padding:22px;width:min(400px,90vw)}dialog::backdrop{background:#0f0c16b0}dialog form{display:grid;gap:14px}dialog p{font-size:14px;color:inherit}
+#guia{position:absolute;inset:0;z-index:5;overflow:auto;background:var(--tinta);user-select:text;scrollbar-color:var(--linea) transparent}#guia .in{max-width:760px;margin:0 auto;padding:34px 36px 60px}
+#guia .tit{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:8px}#guia .tit h2{font-size:27px}#guia p,#guia li{font-size:15px;color:#cfc8dc;max-width:62ch}
+#guia ol.ps{list-style:none;padding:0;margin:26px 0;counter-reset:p}#guia ol.ps>li{counter-increment:p;display:grid;grid-template-columns:38px 1fr 190px;gap:4px 16px;padding:20px 0;border-top:1px solid var(--linea);max-width:none}
+#guia ol.ps>li::before{content:counter(p);grid-row:1/9;width:34px;height:34px;border-radius:50%;background:var(--violeta);color:#fff;font:600 17px/34px var(--t);text-align:center}
+#guia ol.ps>li>*{grid-column:2}#guia ol.ps>li>h3{font-size:18px;padding-top:5px}#guia ol.ps>li>figure{grid-column:3;grid-row:1/9;margin:0;font-size:12.5px;color:var(--sua);text-align:center}#guia figure svg{background:var(--panel);border-radius:8px;padding:10px;display:block;width:100%;max-height:190px}
+#guia ul{margin:6px 0 0;padding-left:20px}#guia li+li{margin-top:4px}#guia ol.ps>li+li{margin:0}#guia dl{display:grid;grid-template-columns:minmax(150px,1fr) 2fr;margin:12px 0 0}#guia dt,#guia dd{margin:0;padding:10px 12px 10px 0;border-top:1px solid var(--linea);font-size:14.5px}#guia dt{font-weight:600}#guia dd{color:#cfc8dc}#guia b{color:#fff}
+@media(max-width:900px){#lado{width:310px}#guia ol.ps>li{grid-template-columns:38px 1fr}#guia ol.ps>li>figure{grid-column:2;grid-row:auto;max-width:190px}}
+
+#cuerpo{gap:14px}#pz{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}#pz button{position:relative;padding:5px 3px 6px;font-size:11.5px;line-height:1.2;display:flex;flex-direction:column;align-items:center;gap:4px;background:#342d42}#pz button:hover{background:var(--bot2)}#pz button.act{box-shadow:inset 0 0 0 2px var(--lila);background:var(--bot2)}#pz button.no{opacity:.45;text-decoration:line-through}
+#pz img{width:100%;height:50px;object-fit:contain}#pz em{position:absolute;right:4px;top:4px;width:17px;height:17px;border-radius:50%;background:var(--ok);color:#12301d;font:700 11px/17px "Segoe UI"}
+#guia figure svg{background:#b9b0c9}
+#tarea{padding:13px 14px;display:grid;gap:10px}#tarea p{min-height:3em}.sub{padding:9px 9px 3px;color:var(--sua);font-size:13px}#sec{display:grid;gap:8px}#ini{padding:0 16px;display:grid;gap:12px}
+.seg button{padding:7px 4px}.ge{display:grid;grid-template-columns:20px 1fr;gap:6px 8px;margin:0;padding:0;list-style:none}.ge li{display:contents}.ge span{font:600 14px/22px var(--t);color:var(--violeta)}.ge div{display:grid;gap:7px;padding-bottom:6px}
+#sg,#cg{padding:13px 14px;display:grid;gap:11px}select{width:100%;background:var(--campo);color:inherit;border:1px solid var(--linea);border-radius:7px;padding:8px;font:inherit;font-size:13px}#som,#colo{display:flex;justify-content:space-between;text-align:left}#som.act,#colo.act{box-shadow:inset 0 0 0 2px var(--lila);background:var(--bot2)}#som small,#colo small{color:var(--ok)}
+.sub{display:flex;align-items:center;justify-content:space-between;gap:8px}.sub select{width:auto;padding:4px 6px}
+#capas{display:grid;gap:2px;max-height:230px;overflow:auto;scrollbar-width:thin}#capas label{display:grid;grid-template-columns:16px 34px 1fr;gap:9px;align-items:center;padding:3px 5px;border-radius:6px;cursor:pointer;font-size:13px}#capas label:hover{background:var(--bot)}#capas img{width:34px;height:34px;object-fit:contain;background:#8b8597;border-radius:4px}#capas span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.parte input{width:22px;height:22px;padding:0;border:0;background:none;flex:none;cursor:pointer}.parte input::-webkit-color-swatch-wrapper{padding:2px}.parte input::-webkit-color-swatch{border:1px solid #0006;border-radius:50%}#refs{display:grid;gap:8px;padding:0}#refs>div{display:grid;grid-template-columns:48px 1fr auto;gap:8px;align-items:center;padding:0}#refs .im{padding:0;width:48px;height:48px;border-radius:6px;overflow:hidden}#refs .im img{display:block;width:48px;height:48px;object-fit:cover}#refs .da{display:grid;gap:4px;padding:0;min-width:0}#refs .da p{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#refs input.t,#refs select{padding:5px 7px}#refs .x{padding:4px 9px;font-size:13px}
+</style>
+<div id="lado"><header><h1>Recortes detallados</h1><button class="ay" id="como">¿Cómo se usa?</button></header>
+<div id="ini"><p>Aquí aparecen las piezas que separaste en la otra ventana.</p></div>
+<div id="cuerpo" hidden><div id="sec"><h2>Elige una pieza</h2><div id="pz"></div><button id="colo"><span>Importar color</span><small></small></button><button id="som"><span>Importar sombra</span><small></small></button></div>
+<div id="sg" class="papel" hidden><h2>Importar sombra</h2><p>Una sola forma de sombra, recortada sobre cada parte del dibujo.</p>
+<ol class="ge"><li><span>a</span><div><label for="luz" style="font-size:13px">La luz viene de</label><select id="luz"><option>arriba a la derecha</option><option>arriba a la izquierda</option><option>la derecha</option><option>la izquierda</option><option>arriba</option><option>abajo</option><option>atrás del personaje</option></select></div></li><li><span>b</span><div><p>En Gemini, pega primero la imagen y luego el prompt.</p><div class="fila" style="display:flex;padding:0"><button id="copi">Copiar imagen</button><button id="copp">Copiar prompt</button></div></div></li><li><span>c</span><div><p>Descarga lo que te dé y súbelo aquí.</p><button id="subs" class="pri">Subir la sombra</button></div></li></ol>
+<div id="van" hidden><h3 style="margin-bottom:5px" id="cuales">Capas que llevan sombra</h3><div id="capas"></div></div><label for="mo" style="font-size:13px">Al guardar, la sombra queda<select id="mo" style="margin-top:4px"><option value="capa">En capas aparte, se puede apagar</option><option value="pintada">Pintada en el dibujo, sin capas de más</option></select></label>
+<label class="s">Fuerza de la sombra<output id="fo">50 %</output><input id="fu" type="range" min="10" max="100" step="5" value="50"></label><button class="txt" id="quis">Quitar la sombra de Gemini</button><input id="arch3" type="file" accept=".png,.jpg,.jpeg,.webp" hidden></div>
+<div id="cg" class="papel" hidden><h2>Importar color</h2><p>Gemini colorea tu dibujo completo y el programa lo reparte entre tus capas.</p>
+<ol class="ge"><li><span>a</span><div><p id="tref"></p><div id="refs"></div><button id="ref"></button></div></li>
+<li><span>b</span><div><label for="tono" style="font-size:13px">Sombreado del color</label><select id="tono"></select><textarea id="nota" style="height:58px" placeholder="Opcional: camiseta azul con el 10 blanco, ojos verdes…" aria-label="Detalles de color"></textarea></div></li>
+<li><span>c</span><div><p>Pega en Gemini estas tres cosas, en este orden.</p><button id="cop1">1. Copiar dibujo</button><button id="cop2" disabled>2. Copiar referencia</button><button id="cop3">3. Copiar prompt</button></div></li>
+<li><span>d</span><div><p>Descarga lo que te dé y súbelo aquí.</p><button id="subc" class="pri">Subir el dibujo coloreado</button></div></li></ol>
+<div id="usoc"><label for="uso" style="font-size:13px">Cómo usar la imagen de Gemini<select id="uso" style="margin-top:4px"><option value="cual">Igual a como la dio</option><option value="linea">Solo el color, con mis líneas</option></select></label><p id="usop" style="margin-top:5px"></p></div><div id="vanc"></div><label for="mc" style="font-size:13px">Al guardar, el color queda<select id="mc" style="margin-top:4px"><option value="capa">En capas aparte, se puede apagar</option><option value="pintada">Pintado en el dibujo, sin capas de más</option></select></label>
+<button class="txt" id="quic">Quitar el color de Gemini</button><input id="arch4" type="file" accept=".png,.jpg,.jpeg,.webp" hidden><input id="arch5" type="file" accept="image/*" multiple hidden><input id="arch6" type="file" accept="image/*" hidden></div>
+<div id="tarea" class="papel"><h2 id="que"></h2><p id="ay"></p><div class="seg"><button id="lazo" class="act">Encerrar</button><button id="pluma">Pluma</button><button id="pincel">Trazo</button></div><p id="tp" hidden></p><div class="seg" id="sr"><button id="suma" class="act">Sumar</button><button id="resta" title="Le quita a esta parte lo que dibujes">Restar</button></div><label class="c" id="ll" title="Sin ayudas: el corte no se pega a las líneas del dibujo ni toma pedazos de alrededor"><input id="limpio" type="checkbox">Corte limpio: cortar justo por donde dibujo</label><label class="s" id="gg" hidden>Grosor del trazo<output id="go"></output><input id="g" type="range" min="2" max="60" value="10"></label></div>
+<div><h2 id="tit" style="margin-bottom:6px"></h2><div id="lista"></div><button class="txt" id="otra" style="margin:6px 9px 0">Agregar otra parte</button></div>
+<label class="c" id="lu" title="Desmárcala si Gemini repitió algo y esta pieza sobra"><input id="usa" type="checkbox" checked>Guardar esta pieza</label>
+<details><summary>Más opciones</summary><div class="d"><label class="c"><input id="vero" type="checkbox" checked>Ver las otras piezas de fondo</label><label class="s" title="Cuánto sigue cada capa por debajo de la que la tapa">Relleno bajo las otras capas<output id="ro"></output><input id="r" type="range" min="0" max="15" value="6"></label><button id="lim">Borrar los cortes de esta pieza</button><button id="abrir">Abrir otro PSD ya separado</button></div></details></div>
+<div id="pie" hidden><p id="cuenta"></p><button class="pri" id="guardar" disabled>Guardar PSD detallado</button></div><input id="arch" type="file" accept=".psd,.psb" hidden></div>
+<div id="zona"><canvas id="lienzo"></canvas><div id="vista" hidden><button id="des" title="Ctrl+Z">Deshacer corte</button><button id="verc" aria-pressed="true">Colores</button><button id="cen">Centrar</button></div>
+<div id="vacio"><div class="papel"><h2>Aún no hay piezas</h2><p>En la otra ventana llega al paso 4 y pulsa <b>Seguir con recortes detallados</b>. También puedes abrir un PSD que ya guardaste con las partes grandes.</p><button class="pri" id="abrir0">Abrir un PSD ya separado</button><button class="txt" id="como0">Ver los pasos</button></div></div>
+<div id="res"></div><div id="guia" hidden><div class="in">
+<div class="tit"><h2>Cómo separar ojos, boca y mechones</h2><button class="cierra">Cerrar</button></div><p>No tienes que separar todo: lo que no marques se queda junto.</p>
+<ol class="ps">
+<li><h3>Elige una pieza</h3><p>Están arriba a la izquierda. Empieza por la cabeza y sigue con el cabello.</p></li>
+<li><h3>Encierra lo que quieras separar</h3><p>Elige una parte de la lista, mantén el clic y rodéala en la imagen. Al soltar, el corte se ajusta a la línea del dibujo, salvo que marques «Corte limpio».</p><ul><li><b>Cabello:</b> cada mechón, y el pelo que va detrás de la cabeza.</li><li><b>Brazos y piernas:</b> mano, antebrazo, pie y pantorrilla.</li><li><b>Trazo</b> sirve para partes sin borde claro: marca la parte y también la de al lado.</li><li><b>Pluma</b> traza curvas con puntos. Clic pone un punto; clic y arrastrar hace una curva; clic en el primero la cierra. Después puedes mover los puntos y sus manijas: clic en la línea agrega uno, doble clic cambia entre esquina y curva, Alt mueve una sola manija y Supr borra el punto.</li><li><b>Corte limpio</b> corta justo por donde dibujas, sin pegarse a las líneas. La pluma siempre corta así.</li><li>Cada parte se corta solo con lo que marcas en ella. Puedes encimarlas, por ejemplo en el codo, y las dos conservan esa zona. <b>Restar</b> le quita un pedazo a la parte elegida.</li></ul>
+<figure><svg viewBox="0 0 190 150" role="img" aria-label="Un mechón rodeado"><path d="M22 92Q16 18 92 14t82 74l-18-30-8 40-22-44-18 62-26-60-20 46-16-34z" fill="#fff" stroke="#1f1a2b" stroke-width="2.5" stroke-linejoin="round"/><path d="M80 46Q100 34 130 48Q136 86 110 130Q94 112 78 60Z" fill="#e0218a30" stroke="#e0218a" stroke-width="3" stroke-dasharray="7 5"/></svg>Rodea el mechón completo</figure></li>
+<li><h3>En los ojos abiertos, encierra solo la pupila</h3><p>Rodea el hueco del ojo por dentro de las pestañas. Salen tres capas: ceja y párpado, pupila y párpado de abajo. El párpado lleva su piel para tapar la pupila cuando lo bajes.</p><p>El ojo derecho es el del personaje: si te mira de frente, queda a tu izquierda.</p><p><b>Si el ojo está cerrado</b>, cambia «Abierto» por «Cerrado» junto a su nombre y rodéalo completo. Sale en una sola capa, con la piel limpia detrás, para deformarlo con una malla (mesh warp). Cada ojo se elige aparte, así que sirve también para un guiño.</p>
+<figure><svg viewBox="0 0 190 130" role="img" aria-label="Un ojo con el hueco rodeado"><path d="M30 34Q80 6 160 28L156 38Q90 22 34 44Z" fill="#1f1a2b"/><path d="M20 84Q70 34 130 48T172 78Q120 118 70 108T20 84Z" fill="#fff" stroke="#1f1a2b" stroke-width="3"/><path d="M14 86Q66 30 132 42T180 78Q128 50 84 54T14 86Z" fill="#1f1a2b"/><circle cx="102" cy="79" r="24" fill="#b99aef" stroke="#1f1a2b" stroke-width="2.5"/><circle cx="102" cy="79" r="9" fill="#1f1a2b"/><path d="M34 84Q74 56 112 56T164 78Q118 108 74 101T34 84Z" fill="none" stroke="#e0218a" stroke-width="3.5" stroke-dasharray="7 5"/></svg>Por dentro de las pestañas</figure></li>
+<li><h3>Revisa los colores</h3><p>Cada color es una capa. Si un corte salió mal, pulsa <b>Deshacer corte</b> y repítelo. Para acercarte usa la rueda del ratón; para mover la vista, espacio y arrastrar.</p></li>
+<li><h3>Pon sombras, si quieres</h3><p>Pulsa <b>Importar sombra</b>, debajo de las piezas. Elige de dónde viene la luz, copia la imagen y el prompt, pégalos en Gemini y sube lo que te dé. El programa deja solo la sombra y la recorta sobre cada capa.</p><ul><li>También puedes dibujarlas aquí con Encerrar, Pluma o Trazo: <b>Sombra</b> agrega y <b>Luz</b> quita.</li><li>Elige si queda <b>en capas aparte</b>, que en After apagas buscando «Sombra», o <b>pintada en el dibujo</b>, sin capas de más pero sin poder quitarla.</li></ul></li>
+<li><h3>Pon color, si quieres</h3><p>Pulsa <b>Importar color</b>. Elige una imagen de referencia (o una por personaje, si hay varios), pega en Gemini el dibujo, la referencia y el prompt, y sube lo que te dé. El programa reparte esa imagen entre tus capas.</p><ul><li>En la lista de colores, toca el círculo para cambiar ese color en todo el dibujo.</li><li>Elige un color y rodea una zona para pintarla.</li><li>Lo que en tu dibujo es negro sólido se queda negro.</li></ul></li>
+<li><h3>Guarda</h3><p>El PSD queda en la carpeta Salida, con un grupo para la cabeza y otro para cada ojo. Ya puedes importarlo a After Effects.</p></li></ol>
+<h2>Si algo sale mal</h2><dl><dt>Una pieza está repetida</dt><dd>Elígela y desmarca «Guardar esta pieza».</dd><dt>El corte se va a otra línea</dt><dd>Marca «Corte limpio», o usa la Pluma.</dd><dt>La forma del párpado no te gusta</dt><dd>Elige «Ceja y párpado» y enciérralo a mano. Incluye la piel que hay entre la ceja y el ojo.</dd><dt>Necesitas más mechones</dt><dd>Pulsa «Agregar otra parte». Si va detrás de la cabeza, incluye la palabra «atrás» en el nombre.</dd></dl>
+<p style="margin:26px 0 0"><button class="pri cierra">Entendido</button></p></div></div>
+<div id="msj" role="status"></div></div><dialog id="dlg" class="papel"></dialog>
+<script>
+const $=i=>document.getElementById(i),C=$('lienzo'),X=C.getContext('2d'),MOD={'/sombras':'sombras','/color':'color'}[location.pathname]||'',SOLO=!!MOD,YO=MOD||'detalle';
+function aviso(t,mal,fijo){const m=$('msj');m.textContent=t;m.className=mal?'mal':fijo?'va':'';m.style.display=t?'block':'none';clearTimeout(aviso.t);if(t&&!fijo)aviso.t=setTimeout(()=>m.style.display='none',mal?7000:4000)}
+// imagen con su transparencia ya aplicada
+const tenue=(im,a)=>{const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const g=c.getContext('2d');g.drawImage(im,0,0);g.globalCompositeOperation='destination-in';g.fillStyle=`rgba(0,0,0,${a})`;g.fillRect(0,0,c.width,c.height);return c};
+const carga=s=>new Promise((a,b)=>{const i=new Image;i.onload=()=>a(i);i.onerror=b;i.src=s});
+// ventanita propia: pregunta un texto (valor!=null) o pide confirmar
+function pregunta(texto,valor,si='Aceptar'){return new Promise(r=>{const d=$('dlg');d.innerHTML='<form method="dialog"><p></p><input><div class="fila"><button value="">Cancelar</button><button class="pri" value="si"></button></div></form>';const i=d.querySelector('input');d.querySelector('p').textContent=texto;d.querySelector('.pri').textContent=si;i.hidden=valor==null;i.value=valor||'';i.onkeydown=e=>{if(e.key=='Enter'){e.preventDefault();d.close('si')}};d.returnValue='';d.onclose=()=>r(d.returnValue=='si'&&(valor==null||i.value.trim()));d.showModal();valor==null?d.querySelector('.pri').focus():i.select()})}
+function guia(v){$('guia').hidden=!v;$('como').textContent=v?'Cerrar la guía':'¿Cómo se usa?';if(v)$('guia').scrollTop=0;localStorage['guia_'+YO[0]]=1}
+$('como').onclick=()=>guia($('guia').hidden);document.querySelectorAll('.cierra').forEach(b=>b.onclick=()=>guia(false));
+
+// qué se suele separar de cada pieza (de frente hacia el fondo) y cómo se llama lo que queda
+// sub = subgrupo dentro del PSD; rol = para armar el ojo; tinta = solo líneas, sin piel
+const ojo=(l,c)=>[['Ceja y párpado','arriba',c[0]],['Pupila','pupila',c[1]],['Párpado de abajo','abajo',c[2]]].map(([n,rol,c])=>({nombre:n,rol,c,sub:'Ojo '+l}));
+const N=(...a)=>a.map(n=>({nombre:n}));
+const GUIA=[[/cabello|pelo|mech[oó]n|flequillo/i,[...N('Mechón 1','Mechón 2','Mechón 3'),{resto:1,nombre:'Cabello'},...N('Cabello de atrás')]],
+[/cabeza|cara|rostro/i,[...ojo('derecho',['#ffc83c','#ff5a5a','#ffa53c']),...ojo('izquierdo',['#8ce678','#28c8dc','#3cc85a']),{nombre:'Boca',tinta:1},...N('Oreja'),{resto:1,nombre:'Rostro'},...N('Cuello')]],
+[/brazo/i,[...N('Mano','Antebrazo'),{resto:1,nombre:'Brazo'}]],[/pierna/i,[...N('Pie','Pantorrilla'),{resto:1,nombre:'Muslo'}]],[/cuerpo|torso/i,[...N('Cuello','Cadera'),{resto:1,nombre:'Torso'}]]];
+const arma=n=>{let k=1,i=0;return(GUIA.find(g=>g[0].test(n))||[0,[...N('Parte 1','Parte 2'),{resto:1,nombre:'Resto'}]])[1].map(p=>({...p,k:p.resto?1:++k,c:p.resto?'#7878ff':p.c||COL[i++%8]}))};
+const COL=['#ff5a5a','#ffc83c','#3cc85a','#28c8dc','#e05cff','#ffa53c','#8ce678','#ff8cf0'];
+let quita=false,V=0,TAM=[1,1],Q=[],n=0,act=2,modo='lazo',cur=null,pan=null,pos=null,esp=false,H0='',pl=null,ar=null,sp=null,S=null,K=null,RS=[],z=1,ox=0,oy=0,turno=0,verc=true;
+const q=()=>n==-2?K:n<0?S:Q[n],glob=p=>!!p&&(p==S||p==K);
+// cada trazo tiene p (lo dibujado) y s (alisado); la pluma guarda además sus puntos en n
+const esLimpio=(p,t)=>glob(p)||!!t.pluma||!!t.quita||!!p.limpio,linea=(p,t)=>esLimpio(p,t)&&t.s||t.p,manda=p=>p.T.map(t=>({k:t.k,g:t.g,lazo:!!t.lazo,limpio:esLimpio(p,t),quita:!!t.quita,p:linea(p,t).map(v=>v.map(c=>+c.toFixed(2)))}));
+const haySom=()=>!!S&&(S.hoja||S.T.length>0),hayCol=()=>!!K&&(K.hoja||K.T.length>0),hayMod=()=>MOD=='color'?hayCol():haySom(),fuera=()=>Q.flatMap((o,i)=>o.no?[i]:[]);
+async function pide(u,d={}){const r=await fetch(u,{method:'POST',headers:{'Content-Type':'application/json','X-Ventana':YO},body:JSON.stringify(d)}),j=await r.json();if(j.error)throw Error(j.error);return j}
+async function trae(){try{const d=await pide('/detalle/piezas',{v:V});if(d.igual)return;const viejas=Q;
+ Q=await Promise.all(d.piezas.map(async p=>{const a=viejas.find(v=>v.nombre==p.nombre&&['x','y','w','h'].every(k=>v[k]==p[k]));
+  return{...p,im:await carga(p.img),P:a?.P||arma(p.nombre),no:a?a.no:p.fondo,limpio:a?a.limpio:localStorage.limpio=='1',H:a?.H||[],T:a?.T||[],guar:a?.guar,mapa:a?.mapa||null}}));
+ const mis=S&&S.w==d.tam[0]&&S.h==d.tam[1]&&d.nombre==S.de;S={nombre:'Sombras',de:d.nombre,x:0,y:0,w:d.tam[0],h:d.tam[1],P:[{k:2,nombre:'Sombra',c:'#ffa53c'},{k:1,nombre:'Luz',c:'#28c8dc'}],T:mis?S.T:[],H:mis?S.H:[],hoja:d.sombra,mapa:null};
+ const mk=K&&K.w==d.tam[0]&&K.h==d.tam[1]&&d.nombre==K.de;if(!mk)nuevoK(d);V=d.v;TAM=d.tam;n=MOD=='color'?-2:SOLO?-1:Math.max(0,Q.findIndex(p=>/cabeza|cara/i.test(p.nombre)));if(d.aviso)aviso(d.aviso);if(d.fuerza){$('fu').value=d.fuerza;$('fu').oninput()};$('vacio').style.display=Q.length?'none':'grid';$('res').style.display='none';va(n);$('cuerpo').scrollTop=0}catch(e){aviso(e.message,1)}}
+const LISTA=o=>Object.entries(o).map(([k,c])=>({k:+k,nombre:c,c}));
+function nuevoK(d){K={nombre:'Colores',de:d.nombre,x:0,y:0,w:d.tam[0],h:d.tam[1],P:LISTA(d.color||{1:'#FFFFFF',2:'#F6D2BC',3:'#D98C84'}),T:[],H:[],hoja:!!d.color,mapa:null,uso:'linea'};if(d.color)dosUsos(d)}
+// los dos modos tienen su propia lista de colores y lo pintado a mano; al cambiar se guarda el otro
+const quiereUso=()=>localStorage.usoColor||'cual';
+function dosUsos(j){K.dos=!!j.cual;K.uso='linea';K.P=LISTA(j.color);K.T=[];K.H=[];K.otro=j.cual?{P:LISTA(j.cual),T:[],H:[]}:null;if(K.dos&&quiereUso()=='cual')voltea()}
+function voltea(){const o=K.otro;K.otro={P:K.P,T:K.T,H:K.H};Object.assign(K,o);K.uso=K.uso=='cual'?'linea':'cual';K.mapa=null}
+onfocus=trae;
+const sirven=p=>p.T.length>0;
+// ojos con la pupila marcada: [arriba, pupila, abajo]
+const ojos=p=>{const s={};p.P.forEach(c=>{if(c.rol)(s[c.sub]??={})[c.rol]=c.k});return Object.values(s).filter(o=>o.arriba&&o.pupila&&o.abajo&&p.T.some(t=>t.k==o.pupila)).map(o=>[o.arriba,o.pupila,o.abajo])};
+const ayuda=p=>q()==K?'Rodea una zona para pintarla de este color. Toca el círculo para cambiarlo en todo el dibujo.':q()==S?(p?.k==2?'Agrega sombra donde falte.':'Quita sombra donde sobre.'):p?.k==1?'Aquí se queda todo lo que no encierres. Si la marcas, esa zona se le suma.':p?.junto?'Rodea el ojo cerrado completo, con sus pestañas. Incluye la ceja si quieres que se mueva junto.':p?.rol=='pupila'?'Rodea solo el hueco del ojo, por dentro de las pestañas. La ceja y los párpados salen solos.':p?.rol?'Sale solo al marcar la pupila. Enciérralo únicamente si quieres otra forma.':p?.tinta?'Enciérrala completa. Se guardan solo las líneas, sin piel.':/atr[aá]s/i.test(p?.nombre)?'Encierra el pelo que va detrás de la cabeza.':/mech/i.test(p?.nombre)?'Rodea el mechón completo, desde la raíz hasta la punta.':'Rodéala en la imagen. Lo que no marques se queda en «'+(q()?.P.find(p=>p.k==1)?.nombre||'')+'».';
+async function grande(){const p=q(),v=V;if(glob(p)||p.g||Math.max(p.w,p.h)<=1600)return;p.g=1;try{const m=await carga((await pide('/detalle/imagen',{v:V,i:n})).img);if(v==V){p.im=m;pinta()}}catch(e){p.g=0}}
+// cambia un ojo entre tres capas y una sola; lo ya marcado del otro tipo se guarda por si regresa
+function tipoOjo(sub,junto){suelta();const p=q(),de=p.P.filter(c=>c.sub==sub),ks=new Set(de.map(c=>c.k)),i=p.P.indexOf(de[0]),G=p.guar??={};G[sub+!junto]={P:de,T:p.T.filter(t=>ks.has(t.k))};
+ const k0=Math.max(...p.P.map(c=>c.k),...Object.values(G).flatMap(g=>g.P.map(c=>c.k)))+1,g=G[sub+junto]||{T:[],P:junto?[{k:k0,nombre:sub,sub,junto:1,c:de[0].c}]:ojo(sub.replace('Ojo ',''),de.length==3?de.map(c=>c.c):[de[0].c,'#ff5a5a','#ffa53c']).map((c,j)=>({...c,k:k0+j}))};
+ p.P=p.P.filter(c=>!ks.has(c.k));p.P.splice(i,0,...g.P);p.T=[...p.T.filter(t=>!ks.has(t.k)),...g.T];p.H=[];sp=null;ponSR(false);act=(g.P.find(c=>c.rol=='pupila')||g.P[0]).k;calc()}
+function va(i){suelta();ponSR(false);sp=null;n=i;act=(q()?.P.find(p=>p.rol=='pupila')||q()?.P.find(p=>p.k!=1))?.k;cur=null;lista();encaja();pinta();if(!q())return;grande();if(q()==S&&haySom()||q()==K&&hayCol())calc()}
+// modo solo sombras: qué capas del PSD la llevan
+function capas(){const B=$('capas');if(B.v!=V){B.v=V;B.innerHTML='';[...Q.keys()].reverse().forEach(i=>{const l=document.createElement('label'),c=document.createElement('input'),m=new Image,t=document.createElement('span');c.type='checkbox';c.checked=!Q[i].no;c.onchange=()=>{Q[i].no=!c.checked;S.color=null;S.mapa=K.mapa=null;calc()};m.src=Q[i].img;m.alt='';t.textContent=t.title=Q[i].nombre;l.append(c,m,t);B.append(l)})}$('van').hidden=false}
+function lista(){const B=$('pz');B.innerHTML='';[...Q.keys()].reverse().forEach(i=>{const b=document.createElement('button'),m=new Image,t=document.createElement('span');b.className=(i===n?'act':'')+(Q[i].no?' no':'');m.src=Q[i].img;m.alt='';t.textContent=Q[i].nombre;b.append(m,t);if(sirven(Q[i])&&!Q[i].no){const c=document.createElement('em');c.textContent='✓';c.title='Ya tiene cortes';b.append(c)}b.onclick=()=>va(i);B.append(b)});
+ const L=$('lista');L.innerHTML='';$('cuerpo').hidden=$('pie').hidden=$('vista').hidden=!q();$('ini').hidden=!!q();if(!q())return;$('tit').textContent='Separa: '+q().nombre;$('usa').checked=!q().no;const so=glob(q()),co_=q()==K;$('cg').hidden=!co_;$('colo').className=co_?'act':'';$('colo').lastChild.textContent=hayCol()?'✓ puesto':'';$('quic').hidden=$('usoc').hidden=!K.hoja;$('usoc').hidden||=!K.dos;$('uso').value=K.uso;$('usop').textContent=K.uso=='cual'?'Se ve como la imagen, también donde tu dibujo es negro. Las líneas son las de Gemini.':'Tus líneas quedan intactas, pero lo que es negro en tu dibujo sigue negro.';$('subc').textContent=K.hoja?'Subir otro dibujo coloreado':'Subir el dibujo coloreado';$('sec').hidden=SOLO;$('vero').parentNode.hidden=so;if(SOLO)capas();$('sg').hidden=q()!=S;$('som').className=q()==S?'act':'';$('som').lastChild.textContent=haySom()?'✓ puesta':'';$('otra').hidden=so&&!co_;$('otra').textContent=co_?'Agregar otro color':'Agregar otra parte';$('lu').hidden=$('sr').hidden=$('ll').hidden=$('ro').parentNode.hidden=so;$('limpio').checked=!!q().limpio;$('quis').hidden=!S.hoja;$('subs').textContent=S.hoja?'Subir otra sombra':'Subir la sombra';
+ if(so)$('tit').textContent=co_?'Colores':'Corrige a mano';$('gg').hidden=modo!='pincel';$('tp').hidden=modo!='pluma';$('tp').textContent=pl?'Clic en el primer punto o Enter para cerrar. Retroceso quita el último.':'Clic pone un punto; clic y arrastrar hace una curva. Al cerrar puedes mover los puntos, y Supr los borra.';const P=q().P,au=ojos(q()).flat(),a=P.find(p=>p.k==act);$('que').textContent=(co_?'Pinta de: ':modo=='lazo'?'Encierra: ':modo=='pluma'?'Traza: ':'Dale un trazo: ')+(a?.nombre||'')+(a?.sub&&!a.junto?', '+a.sub.toLowerCase():'');$('ay').textContent=q().no?'Esta pieza no se guardará.':ayuda(a);
+ P.forEach((p,i)=>{if(p.sub&&P[i-1]?.sub!=p.sub){const h=document.createElement('h3');h.className='sub';h.textContent=p.sub;const t=document.createElement('select');t.title='Abierto: ceja y párpado, pupila y párpado de abajo. Cerrado: todo el ojo en una sola capa, para deformarlo con una malla';t.setAttribute('aria-label','Tipo de '+p.sub.toLowerCase());t.innerHTML='<option value="">Abierto, 3 capas</option><option value="1">Cerrado, 1 capa</option>';t.value=p.junto?'1':'';t.onchange=()=>tipoOjo(p.sub,!!t.value);h.append(t);L.append(h)}const d=document.createElement('div');d.className='parte'+(p.k==act?' act':'');const co=document.createElement(co_?'input':'i');if(co_){co.type='color';co.value=p.c;co.title='Cambiar este color en todo el dibujo';co.setAttribute('aria-label','Cambiar '+p.nombre);co.onchange=()=>{const v=co.value.toUpperCase();if(p.nombre==p.c)p.nombre=v;p.c=v;K.cambio=1;calc()}}else co.style.background=p.c;
+  const b=document.createElement('button');b.className='n';b.textContent=p.nombre;b.title='Doble clic para cambiar el nombre';b.onclick=()=>{if(act==p.k)return;act=p.k;sp=null;ponSR(false);q().T.length&&!glob(q())?calc():lista();pinta()};b.dataset.k=p.k;
+  const e=document.createElement('small');const si=q().T.some(t=>t.k==p.k),aut=!si&&au.includes(p.k);e.textContent=so?'':p.k==1?'el resto':si?'✓':aut?'✓ sola':'';e.title=p.k==1?'Lo que no marques':'';if(si||aut)e.className='si';d.append(co,b);
+  [['▲',-1,'Subir '],['▼',1,'Bajar ']].forEach(([s,v,t])=>{const f=document.createElement('button');f.className='f';f.textContent=s;f.title=t+p.nombre;f.disabled=!P[i+v];f.onclick=()=>{[P[i],P[i+v]]=[P[i+v],P[i]];q().T.length?calc():lista()};if(!so)d.append(f)});d.append(e);L.append(d)});
+ const li=Q.filter(p=>sirven(p)&&!p.no).length;$('cuenta').textContent=SOLO?(hayMod()?'Se guarda una copia. Tu PSD original no se toca.':MOD=='color'?'Sube el dibujo coloreado o pinta algo para poder guardar.':'Sube una sombra o dibújala para poder guardar.'):li?`${li} de ${Q.length} piezas con recortes. Las demás se guardan enteras.`:haySom()||hayCol()?`Se guardan las piezas enteras con ${hayCol()?haySom()?'su color y sus sombras':'su color':'sus sombras'}.`:'Encierra al menos una parte para poder guardar.';$('des').disabled=!q().H.length&&!pl;
+ $('guardar').disabled=!(SOLO?hayMod():haySom()||hayCol())&&(SOLO||!Q.some(p=>p.no||sirven(p)))}
+// doble clic: la lista se vuelve a dibujar con el primer clic, por eso se escucha aquí
+$('lista').ondblclick=async e=>{const k=e.target.dataset?.k,p=k&&q().P.find(p=>p.k==k);if(!p)return;const v=await pregunta('Nombre de la capa',p.nombre,'Cambiar nombre');if(v){p.nombre=v;lista()}};
+// las demas piezas, ya atenuadas, en una sola imagen que se rehace solo al cambiar de pieza
+let FON=null;function fondo(){const so=n<0,k=V+'|'+n+'|'+Q.map(o=>o.no?1:0).join('');if(FON?.k==k)return FON.c;const e=Math.min(1,2400/Math.max(...TAM)),c=document.createElement('canvas');c.width=Math.ceil(TAM[0]*e);c.height=Math.ceil(TAM[1]*e);const g=c.getContext('2d');g.scale(e,e);Q.forEach((o,i)=>i!=n&&!o.no&&g.drawImage(o.im,o.x,o.y,o.w,o.h));if(!so){g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='destination-in';g.fillStyle='rgba(0,0,0,.14)';g.fillRect(0,0,c.width,c.height)}FON={k,c};return c}
+let pend=0;function pinta(){pend||=requestAnimationFrame(()=>{pend=0;dibuja()})}
+function dibuja(){X.imageSmoothingQuality='high';const r=devicePixelRatio;X.setTransform(1,0,0,1,0,0);X.clearRect(0,0,C.width,C.height);X.setTransform(r,0,0,r,0,0);const p=q();if(!p)return;X.translate(ox,oy);X.scale(z,z);
+ if(glob(p)||$('vero').checked)X.drawImage(fondo(),0,0,TAM[0],TAM[1]);
+ X.translate(p.x,p.y);if(!glob(p))X.drawImage(p.im,0,0,p.w,p.h);if(verc){if(glob(p)){if(K.mapa&&hayCol()){X.globalCompositeOperation=K.normal?'source-over':'multiply';X.drawImage(K.mapa,0,0,p.w,p.h);X.globalCompositeOperation='source-over'}if(S.mapa&&haySom()){X.globalAlpha=$('fu').value/100;X.drawImage(S.mapa,0,0,p.w,p.h);X.globalAlpha=1}}else if(p.mapa)X.drawImage(p.mapa,0,0,p.w,p.h)}
+ X.lineCap=X.lineJoin='round';for(const t of [...p.T,...(cur?[cur]:[])]){if(t!=cur&&(glob(p)||!t.lazo&&esLimpio(p,t))&&!(t.pluma&&modo=='pluma'&&t.k==act))continue;const c=p.P.find(p=>p.k==t.k).c,l=linea(p,t),fi=esLimpio(p,t),g=t.lazo?(fi?1.3:2.5)/z:t.g;for(const[w,s]of[[g+(fi?1.4:2.5)/z,'#000'],[g,c]]){X.lineWidth=w;X.strokeStyle=s;X.beginPath();X.moveTo(...l[0]);l.length<2?X.lineTo(l[0][0]+.01,l[0][1]):l.forEach(q=>X.lineTo(...q));if(t.lazo&&t!=cur)X.closePath();X.stroke()}}
+ if(modo=='pluma')plumas(p);
+ if(pos&&!pan&&modo=='pincel'){X.lineWidth=1.5/z;X.strokeStyle='#fff';X.beginPath();X.arc(...pos,grosor()/2,0,7);X.stroke()}}
+const grosor=()=>$('g').value/1000*Math.max(q().w,q().h);
+function encaja(){const p=q();if(!p)return;const a=$('zona').clientWidth,b=$('zona').clientHeight;z=Math.min(a/p.w,b/p.h)*.86;ox=(a-p.w*z)/2-p.x*z;oy=(b-p.h*z)/2-p.y*z}
+function mide(){const r=devicePixelRatio,a=$('zona').clientWidth,b=$('zona').clientHeight;C.width=a*r;C.height=b*r;C.style.width=a+'px';C.style.height=b+'px';pinta()}
+const pideSom=()=>({hoja:S.hoja,trazos:manda(S),fuerza:+$('fu').value,modo:$('mo').value}),pideCol=()=>({hoja:K.hoja,trazos:manda(K),pal:Object.fromEntries(K.P.map(c=>[c.k,c.c])),modo:$('mc').value,uso:K.uso});
+async function calc(){const p=q(),t=++turno;lista();if(p==S?!haySom():p==K?!hayCol():!p.T.length){p.mapa=null;pinta();return}pinta();try{if(glob(p)){const d=await pide(p==S?'/detalle/sombra/ver':'/detalle/color/ver',{v:V,...(p==S?pideSom():pideCol()),quitar:fuera()}),m=d.mapa&&await carga(d.mapa);if(t==turno||q()!=p){p.mapa=m;p.normal=d.normal;pinta()}return}const d=await pide('/detalle/cortar',{v:V,i:n,trazos:manda(p),ojos:ojos(p),activa:act,orden:p.P.map(c=>c.k).reverse(),colores:Object.fromEntries(p.P.map(c=>[c.k,c.c]))}),m=tenue(await carga(d.mapa),.5);if(t==turno||q()!=p){p.mapa=m;pinta()}}catch(e){aviso(e.message,1)}}
+const pt=e=>{const r=C.getBoundingClientRect(),p=q();return[(e.clientX-r.left-ox)/z-p.x,(e.clientY-r.top-oy)/z-p.y]};
+C.onpointerdown=e=>{if(!q())return;C.setPointerCapture(e.pointerId);if(e.button==1||esp){pan=[e.clientX-ox,e.clientY-oy];e.preventDefault();return}if(e.button)return;H0=JSON.stringify(q().T);if(modo=='pluma'){bajaP(pt(e),e);pinta();return}cur={k:act,g:grosor(),lazo:modo=='lazo',quita:quita&&!glob(q()),p:[pt(e)]};pinta()};
+C.onpointermove=e=>{if(!q())return;pos=pt(e);if(pan){ox=e.clientX-pan[0];oy=e.clientY-pan[1]}else if(ar)mueveP(pos,e);else if(cur)for(const v of e.getCoalescedEvents?.().length?e.getCoalescedEvents():[e])cur.p.push(pt(v));pinta()};
+C.onpointerup=C.onpointercancel=()=>{if(pan){pan=null;return}if(ar){subeP();return}if(!cur)return;const c=cur;cur=null;if(c.lazo&&c.p.length<6){aviso('Mantén el clic y rodea la zona completa');pinta();return}const p=q();c.s=alisa(c.p,c.lazo);p.H.push(H0);p.T.push(c);
+ if(!c.lazo&&!esLimpio(p,c)&&new Set(p.T.filter(t=>!t.lazo).map(t=>t.k)).size<2)aviso('Con Trazo, marca también la parte de al lado para que sepa dónde cortar');
+ const s=p.P.slice(p.P.findIndex(o=>o.k==act)+1).find(o=>o.k!=1&&!p.T.some(t=>t.k==o.k)&&(!o.rol||o.rol=='pupila'));if(c.lazo&&!c.quita&&s&&!glob(p)&&p.P.find(o=>o.k==act).k!=1)act=s.k;calc()};
+C.onpointerleave=()=>{pos=null;pinta()};
+C.addEventListener('wheel',e=>{const p=q();if(!p)return;e.preventDefault();let[a,b]=pt(e);a+=p.x;b+=p.y;const f=e.deltaY<0?1.15:1/1.15;z*=f;ox+=a*z/f-a*z;oy+=b*z/f-b*z;pinta()},{passive:false});
+onkeydown=e=>{if($('dlg').open)return;if(e.key=='Escape'&&!$('guia').hidden){guia(false);return}if(modo=='pluma'&&!e.target.matches('input[type=text],textarea,select')&&teclaP(e))return;if(e.code=='Space'&&e.target==document.body){esp=true;e.preventDefault()}if(e.ctrlKey&&e.key.toLowerCase()=='z'){e.preventDefault();deshace()}};onkeyup=e=>{if(e.code=='Space')esp=false};
+function deshace(){const p=q();if(!p)return;if(pl){pl.n.pop();if(!pl.n.length)pl=null;lista();pinta();return}if(!p.H.length)return;const a=p.T;p.T=JSON.parse(p.H.pop());sp=null;if(a.length>p.T.length)act=a[a.length-1].k;calc()}
+// alisa el pulso: puntos parejos y un promedio corto (unos 4 px de pantalla)
+function alisa(p,cierra){if(p.length<3)return p;const q=cierra?[...p,p[0]]:p,L=[0];for(let i=1;i<q.length;i++)L.push(L[i-1]+Math.hypot(q[i][0]-q[i-1][0],q[i][1]-q[i-1][1]));const T=L[L.length-1];if(T<8/z)return p;const m=Math.max(8,Math.min(5000,Math.round(T*z/1.5))),u=[];for(let i=0,j=0;i<m;i++){const d=T*i/(cierra?m:m-1);while(j<q.length-2&&L[j+1]<d)j++;const f=(d-L[j])/(L[j+1]-L[j]||1);u.push([0,1].map(c=>q[j][c]+(q[j+1][c]-q[j][c])*Math.min(1,f)))}
+ return u.map((o,i)=>{let a=0,b=0,w=0;for(let d=-7;d<=7;d++){let j=i+d;if(cierra)j=(j+m)%m;else{const e=Math.min(i,m-1-i);if(Math.abs(d)>e)continue}const g=Math.exp(-d*d/14);a+=u[j][0]*g;b+=u[j][1]*g;w+=g}return[a/w,b/w]})}
+
+// ---- pluma: puntos {x,y,a,b}; a y b son las manijas de entrada y salida, relativas al punto (o null si es esquina)
+const lejos=(a,b,c,d)=>Math.hypot(a-c,b-d)*z,misP=()=>q().T.filter(t=>t.pluma&&t.k==act);
+const tramo=(n,i)=>{const p=n[i],q=n[(i+1)%n.length];return[[p.x,p.y],[p.x+(p.b?.[0]||0),p.y+(p.b?.[1]||0)],[q.x+(q.a?.[0]||0),q.y+(q.a?.[1]||0)],[q.x,q.y]]};
+const bez=(c,t)=>{const u=1-t;return[0,1].map(i=>u*u*u*c[0][i]+3*u*u*t*c[1][i]+3*u*t*t*c[2][i]+t*t*t*c[3][i])};
+function puntosP(n,cerrada){const s=[];for(let i=0;i<n.length-(cerrada?0:1);i++){const c=tramo(n,i),r=n[i].b||n[(i+1)%n.length].a,m=r?40:1;for(let j=0;j<m;j++)s.push(bez(c,j/m))}if(!cerrada){const u=n[n.length-1];s.push([u.x,u.y])}return s}
+function cierraP(){const p=q(),t={k:pl.k,g:1,lazo:true,pluma:true,quita:quita&&!glob(p),n:pl.n,p:puntosP(pl.n,1)};p.H.push(JSON.stringify(p.T));p.T.push(t);pl=null;ar=null;sp={t,i:0};calc()}
+function suelta(){if(!pl)return;if(pl.n.length>2)cierraP();else pl=null;ar=null}
+function bajaP(m,e){const c=(x,y,r=9)=>lejos(m[0],m[1],x,y)<r;
+ if(pl){if(pl.n.length>2&&c(pl.n[0].x,pl.n[0].y,11)){cierraP();return}const o={x:m[0],y:m[1],a:null,b:null};pl.n.push(o);ar={o,q:'n'};lista();return}
+ if(sp&&!q().T.includes(sp.t))sp=null;
+ if(sp){const o=sp.t.n[sp.i];for(const h of['a','b'])if(o[h]&&c(o.x+o[h][0],o.y+o[h][1])){ar={o,q:h,t:sp.t,solo:Math.abs(Math.atan2(...o.a||[0,0])-Math.atan2(...(o.b||[0,0]).map(v=>-v)))>.02};return}}
+ for(const t of misP())for(let i=0;i<t.n.length;i++)if(c(t.n[i].x,t.n[i].y)){sp={t,i};ar={o:t.n[i],q:'p',t,d:[t.n[i].x-m[0],t.n[i].y-m[1]]};return}
+ for(const t of misP())for(let i=0;i<t.n.length;i++){const g=tramo(t.n,i);let b=[6,0];for(let j=1;j<100;j++){const v=bez(g,j/100),d=lejos(m[0],m[1],...v);if(d<b[0])b=[d,j/100]}
+  if(b[1]){const f=b[1],me=(a,b)=>[a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f],A=me(g[0],g[1]),B=me(g[1],g[2]),D=me(g[2],g[3]),E=me(A,B),F=me(B,D),M=me(E,F),u=t.n[i],w=t.n[(i+1)%t.n.length],re=(a,b)=>[a[0]-b[0],a[1]-b[1]],cu=u.b||w.a;if(cu){u.b=re(A,g[0]);w.a=re(D,g[3])}const o={x:M[0],y:M[1],a:cu?re(E,M):null,b:cu?re(F,M):null};t.n.splice(i+1,0,o);t.p=puntosP(t.n,1);sp={t,i:i+1};ar={o,q:'p',t,d:[M[0]-m[0],M[1]-m[1]],hecho:1};return}}
+ sp=null;pl={k:act,n:[{x:m[0],y:m[1],a:null,b:null}]};ar={o:pl.n[0],q:'n'};lista()}
+function mueveP(m,e){const o=ar.o;if(ar.q=='p'){const x=m[0]+ar.d[0],y=m[1]+ar.d[1];if(!ar.hecho&&lejos(x,y,o.x,o.y)<2)return;o.x=x;o.y=y}else{const v=[m[0]-o.x,m[1]-o.y];if(ar.q=='n'){if(Math.hypot(...v)*z<4)return;o.b=v;o.a=[-v[0],-v[1]]}else{o[ar.q]=v;const h=ar.q=='a'?'b':'a';if(e.altKey)ar.solo=true;if(!ar.solo&&o[h]){const l=Math.hypot(...o[h])/(Math.hypot(...v)||1);o[h]=[-v[0]*l,-v[1]*l]}}}ar.hecho=1;if(ar.t)ar.t.p=puntosP(ar.t.n,1)}
+function subeP(){const a=ar;ar=null;if(a.t&&a.hecho){q().H.push(H0);calc()}pinta()}
+function teclaP(e){if(pl){if(e.key=='Enter'){if(pl.n.length>2)cierraP();else aviso('Pon al menos 3 puntos para cerrar');e.preventDefault();return 1}if(e.key=='Escape'){pl=ar=null;lista();pinta();return 1}if(e.key=='Backspace'||e.key=='Delete'){e.preventDefault();deshace();return 1}}
+ else if(sp&&(e.key=='Backspace'||e.key=='Delete')&&q().T.includes(sp.t)){const p=q(),t=sp.t;p.H.push(JSON.stringify(p.T));if(t.n.length<4)p.T.splice(p.T.indexOf(t),1);else{t.n.splice(sp.i,1);t.p=puntosP(t.n,1)}sp=null;calc();return 1}}
+C.ondblclick=e=>{if(modo!='pluma'||!q())return;const m=pt(e);if(pl){const u=pl.n,l=u.length;if(l>1&&lejos(u[l-1].x,u[l-1].y,u[l-2].x,u[l-2].y)<6)u.pop();if(u.length>2)cierraP();return}
+ if(sp&&lejos(...m,sp.t.n[sp.i].x,sp.t.n[sp.i].y)<9){const n=sp.t.n,o=n[sp.i],a=n[(sp.i+n.length-1)%n.length],b=n[(sp.i+1)%n.length];q().H.push(JSON.stringify(q().T));if(o.a||o.b)o.a=o.b=null;else{const v=[(b.x-a.x)/6,(b.y-a.y)/6];o.b=v;o.a=[-v[0],-v[1]]}sp.t.p=puntosP(n,1);calc()}};
+function plumas(p){const px=1/z,li=(l,c,w)=>{X.beginPath();X.moveTo(...l[0]);l.forEach(v=>X.lineTo(...v));X.lineWidth=(w+1.4)*px;X.strokeStyle='#000';X.stroke();X.lineWidth=w*px;X.strokeStyle=c;X.stroke()};
+ const cu=(x,y,f,r=3.6)=>{X.beginPath();X.rect(x-r*px,y-r*px,2*r*px,2*r*px);X.fillStyle=f;X.fill();X.lineWidth=1.3*px;X.strokeStyle='#1b1725';X.stroke()},ma=o=>{for(const h of[o.a,o.b])if(h){const l=[[o.x,o.y],[o.x+h[0],o.y+h[1]]];li(l,'#fff',1);X.beginPath();X.arc(...l[1],3.6*px,0,7);X.fillStyle='#fff';X.fill();X.lineWidth=1.3*px;X.strokeStyle='#1b1725';X.stroke()}};
+ for(const t of misP())t.n.forEach((o,i)=>{const s=sp?.t==t&&sp.i==i;if(s)ma(o);cu(o.x,o.y,s?'#c3a8f5':'#fff')});
+ if(pl){const c=p.P.find(o=>o.k==pl.k).c,u=pl.n[pl.n.length-1],l=puntosP(pl.n);if(pos&&!ar&&!pan)for(let i=1;i<=20;i++)l.push(bez(tramo([u,{x:pos[0],y:pos[1]}],0),i/20));li(l.length<2?[l[0],l[0]]:l,c,1.4);ma(u);pl.n.forEach((o,i)=>cu(o.x,o.y,!i&&pl.n.length>2?'#7fd6a0':'#fff',!i&&pl.n.length>2?5:3.6))}}
+$('des').onclick=deshace;function ponSR(v){quita=v;$('suma').className=v?'':'act';$('resta').className=v?'act':''}$('suma').onclick=()=>ponSR(false);$('resta').onclick=()=>{q().T.some(t=>t.k==act)||act==1?ponSR(true):aviso('Primero marca esa parte; después puedes quitarle zonas')};$('lim').onclick=()=>{if(q()?.T.length){q().H.push(JSON.stringify(q().T));q().T=[];sp=pl=null;calc()}};$('vero').onchange=pinta;$('verc').onclick=()=>{verc=!verc;$('verc').setAttribute('aria-pressed',verc);pinta()};$('cen').onclick=()=>{encaja();pinta()};
+$('usa').onchange=()=>{if(q()){q().no=!$('usa').checked;lista();pinta()}};$('limpio').onchange=()=>{const v=$('limpio').checked;localStorage.limpio=v?1:'';Q.forEach(p=>{if(p==q()||!p.T.length)p.limpio=v});calc()};
+// ---- sombras
+const LADO={'arriba a la derecha':'la mitad izquierda de la cara, del cabello y del cuerpo queda en sombra, y las sombras caen hacia abajo a la izquierda. La mitad derecha queda iluminada.','arriba a la izquierda':'la mitad derecha de la cara, del cabello y del cuerpo queda en sombra, y las sombras caen hacia abajo a la derecha. La mitad izquierda queda iluminada.','la derecha':'toda la mitad izquierda de la cara, del cabello y del cuerpo queda en sombra, y las sombras caen en horizontal hacia la izquierda. La mitad derecha queda iluminada.','la izquierda':'toda la mitad derecha de la cara, del cabello y del cuerpo queda en sombra, y las sombras caen en horizontal hacia la derecha. La mitad izquierda queda iluminada.','arriba':'las sombras caen rectas hacia abajo: debajo del flequillo, de las cejas, de la nariz, del labio y de la barbilla, con el cuello en sombra. La parte de arriba del cabello, la nariz y los hombros quedan iluminados.','abajo':'las sombras caen hacia arriba: la frente, la parte alta de los pómulos y el cabello quedan en sombra. La barbilla, la parte de abajo de la nariz y el cuello quedan iluminados.','atrás del personaje':'casi todo el frente del personaje queda en sombra. Solo queda iluminada una franja delgada en la orilla del cabello, de la cara y de los hombros.'};
+const PROMPT=()=>{const{nombre:n,hex:h}=S.color;return`La imagen adjunta es un dibujo de anime/manga ya terminado. Devuélveme ESE MISMO dibujo, con el mismo encuadre, la misma proporción y las mismas líneas, y agrégale solamente la sombra, pintada encima con un único color plano: ${n} puro ${h}.
+
+Dirección de la luz: una sola luz que viene de ${$('luz').value}. Derecha e izquierda son las de la imagen, tal como la ves, no las del personaje.
+Por eso ${LADO[$('luz').value]}
+
+Cómo pintar la sombra:
+- Estilo cel shading de anime: pocas manchas grandes, de forma angulosa y con el borde nítido.
+- Todo el relleno es ${n} ${h}, sólido y opaco, del mismo tono en todas partes. Sin degradados, sin difuminar, sin tramas ni rayas.
+- Las líneas negras del dibujo quedan visibles encima del ${n}.
+- Además de ese lado, sombrea donde una parte le tapa la luz a otra: lo que el flequillo cubre de la frente, el costado de la nariz, el cuello junto a la barbilla, el interior de las orejas y los pliegues de la ropa. Todas esas sombras caen hacia el lado contrario a la luz. Usa solo las zonas que existan en este dibujo.
+- La parte iluminada se queda exactamente como está, sin color.
+
+No hagas esto:
+- No muevas, redibujes, borres ni agregues líneas. No cambies la cara, la pose ni el tamaño.
+- No recortes ni amplíes la imagen, y no completes lo que falte.
+- No pintes el fondo: déjalo blanco liso, sin sombra en el suelo.
+- No uses ningún otro color, ni brillos, ni texto.`};
+async function copia(b){let ok=0;try{await navigator.clipboard.write([new ClipboardItem(b)]);ok=1}catch(e){}return ok}
+async function pideImagen(){const d=await pide('/detalle/sombra/pedir',{v:V,quitar:fuera()});S.color=d.color;return d}
+$('som').onclick=()=>va(-1);
+// ---- color
+$('tono').innerHTML=['<option value="">Sin sombras, color plano</option>',...Object.keys(LADO).map(l=>`<option value="${l}">Sombras, luz ${l.replace(/^la |a la | del personaje/g,'')}</option>`)].join('');$('tono').value=localStorage.tono??'arriba a la derecha';$('tono').onchange=()=>localStorage.tono=$('tono').value;
+const PROMPTC=()=>{const l=$('tono').value,nota=$('nota').value.trim();return`${RS.length?'Te adjunto dos imágenes. La PRIMERA es un dibujo de anime/manga en blanco y negro, ya terminado. La SEGUNDA es solo la referencia de colores'+(RS.length>1?`: tiene ${RS.length} recuadros numerados, uno por personaje.`:'.'):'La imagen adjunta es un dibujo de anime/manga en blanco y negro, ya terminado.'}
+
+Devuélveme ${RS.length?'la PRIMERA imagen':'ESE MISMO dibujo'}, con el mismo encuadre, la misma proporción y las mismas líneas, coloreada por dentro.
+${RS.length>1?`
+Qué colores lleva cada personaje (derecha e izquierda son las de la imagen, tal como la ves):
+${RS.map((o,i)=>`- ${quien(o,i)}: en la PRIMERA imagen es el personaje que está ${o.lugar}. Usa solo los colores del recuadro ${i+1}.`).join('\n')}
+- No mezcles ni intercambies colores entre personajes. Donde uno tapa a otro, cada zona lleva el color de su propio dueño.
+- Los números, nombres y marcos de los recuadros son solo para guiarte: no los copies.
+`:''}${RS.length?`
+Qué tomar de la referencia:
+- Usa los mismos colores de la segunda imagen para lo mismo: piel con piel, cabello con cabello, ojos con ojos, y cada prenda con su prenda.
+- De la segunda imagen toma SOLO los colores. No copies su pose, su cara, su ropa, su fondo ni su estilo de dibujo.
+- Si algo del dibujo no aparece en la referencia, dale un color que combine con ella. No agregues objetos ni ropa.
+`:''}${nota?`
+Detalles de color que debes respetar:
+${nota}
+`:''}
+Cómo colorear:
+- Colores planos y sólidos, como un cel de anime: cada zona de un solo tono, parejo, sin degradados, texturas, tramas ni pinceladas.
+- ${l?`Agrega un segundo tono más oscuro del mismo color para las sombras, también plano y con el borde nítido. Son pocas manchas grandes. La luz viene de ${l}; derecha e izquierda son las de la imagen. Por eso ${LADO[l]}`:'No agregues sombras, luces ni brillos: un solo tono por zona.'}
+- Pinta todas las zonas blancas del personaje, hasta las pequeñas: piel, cada mechón, ojos, dientes, uñas y cada prenda. Lo que de verdad sea blanco se queda blanco.
+- El color llega hasta la línea, sin salirse y sin dejar huecos blancos.
+- Las líneas del dibujo se quedan negras, exactamente donde están y con el mismo grosor.
+- ${quiereUso()=='cual'&&RS.length?'Las zonas rellenas de negro (cabello, ropa, números) llevan el color que tienen en la referencia. Si ahí también son negras, se quedan negras.':'Las zonas negras del dibujo se quedan negras.'}
+
+No hagas esto:
+- No muevas, redibujes, borres ni agregues líneas. No cambies la cara, la expresión, la pose ni el tamaño.
+- No recortes ni amplíes la imagen, y no completes lo que falte.
+- No pintes el fondo: déjalo blanco liso.
+- No agregues texto, marcos ni una segunda versión. Entrega una sola imagen.`};
+$('colo').onclick=()=>va(-2);
+const LUGAR=['a la izquierda','el segundo desde la izquierda','en el centro','el segundo desde la derecha','a la derecha','al frente','al fondo','arriba','abajo'],PORN=[[],[0],[0,4],[0,2,4],[0,1,3,4],[0,1,2,3,4]],MAXR=5;let cambia=null;
+const quien=(o,i)=>o.nom.trim()||'Personaje '+(i+1);
+function refs(){const m=RS.length>1;RS.forEach((o,i)=>{if(!o.fijo)o.lugar=LUGAR[PORN[RS.length][i]]});
+ $('tref').textContent=m?'Escribe quién es cada uno y dónde está en tu dibujo.':RS.length?'¿Hay más personajes en el dibujo? Agrega la referencia de cada uno.':'Elige una imagen con los colores que quieres. Si hay varios personajes, elige una por cada uno.';
+ $('ref').textContent=RS.length?'Agregar otro personaje':'Elegir referencia';$('ref').hidden=RS.length>=MAXR;$('cop2').disabled=!RS.length;$('cop2').textContent=m?'2. Copiar referencias':'2. Copiar referencia';
+ $('refs').hidden=!RS.length;$('refs').replaceChildren(...RS.map((o,i)=>{const d=document.createElement('div'),b=document.createElement('button'),g=new Image,c=document.createElement('div'),x=document.createElement('button');
+  b.className='im';b.title='Cambiar esta imagen';g.src=o.url;g.alt='Cambiar la referencia '+(i+1);b.append(g);b.onclick=()=>{cambia=o;$('arch6').click()};c.className='da';
+  if(m){const t=document.createElement('input'),l=document.createElement('select');t.className='t';t.value=o.nom;t.maxLength=40;t.placeholder='Nombre del personaje '+(i+1);t.setAttribute('aria-label',t.placeholder);t.oninput=()=>o.nom=t.value;
+   l.setAttribute('aria-label','Lugar en el dibujo');l.append(...LUGAR.map(v=>new Option('Está '+v,v)));l.value=o.lugar;l.onchange=()=>{o.lugar=l.value;o.fijo=true};c.append(t,l)}
+  else{const p=document.createElement('p');p.textContent=o.arch;c.append(p)}
+  x.className='x';x.textContent='Quitar';x.setAttribute('aria-label','Quitar la referencia '+(i+1));x.onclick=()=>{URL.revokeObjectURL(o.url);RS=RS.filter(v=>v!=o);refs()};d.append(b,c,x);return d}))}
+async function ponRef(fs,en){let mal=0,sobra=0;for(const f of fs){if(!en&&RS.length>=MAXR){sobra++;continue}const u=URL.createObjectURL(f);try{const i=await carga(u);if(en){URL.revokeObjectURL(en.url);Object.assign(en,{im:i,url:u,arch:f.name})}else RS.push({im:i,url:u,arch:f.name,nom:'',lugar:'',fijo:false})}catch(e){URL.revokeObjectURL(u);mal++}}
+ refs();$('arch5').value=$('arch6').value='';if(mal)aviso('No pude abrir esa imagen. Usa PNG, JPG o WEBP.',1);else if(sobra)aviso(`Caben ${MAXR} referencias. Colorea primero unos personajes y luego los demás.`,1)}
+// una sola imagen para Gemini: con varios personajes, un recuadro numerado por cada uno
+function hojaRef(){const c=document.createElement('canvas'),g=c.getContext('2d'),m=RS.length>1,n=RS.length;
+ if(!m){const i=RS[0].im,e=Math.min(1,2000/Math.max(i.width,i.height));c.width=Math.round(i.width*e);c.height=Math.round(i.height*e);g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(i,0,0,c.width,c.height)}
+ else{const W=n<4?900:640,M=24,T=76,es=RS.map(o=>Math.min(W/o.im.width,1200/o.im.height)),H=Math.round(Math.max(...RS.map((o,i)=>o.im.height*es[i])));c.width=n*W+(n+1)*M;c.height=H+T+2*M;g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.textBaseline='middle';g.textAlign='center';
+  RS.forEach((o,i)=>{const x=M+i*(W+M),w=o.im.width*es[i],h=o.im.height*es[i];g.fillStyle='#000';g.font='600 42px "Segoe UI",sans-serif';g.fillText(`${i+1}. ${quien(o,i)}`,x+W/2,M+T/2-4,W-20);g.drawImage(o.im,x+(W-w)/2,M+T+(H-h)/2,w,h);g.strokeStyle='#000';g.lineWidth=4;g.strokeRect(x,M,W,H+T)})}
+ return new Promise(r=>c.toBlob(r,'image/png'))}
+function repetido(){const v=RS.length>1&&RS.find((o,i)=>RS.findIndex(p=>p.lugar==o.lugar)<i);if(v)aviso(`Hay dos personajes marcados «${v.lugar}». Cambia el lugar de uno para que Gemini no los confunda.`,1);return v}
+refs();
+async function daImagen(b,nom,ok){if(await copia({'image/png':b}))aviso(ok);else{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=nom;a.click();aviso('No pude copiarla, así que la descargué. Adjúntala en Gemini')}}
+$('ref').onclick=()=>$('arch5').click();$('arch5').onchange=e=>ponRef([...e.target.files]);$('arch6').onchange=e=>ponRef([...e.target.files],cambia);
+$('cop1').onclick=async()=>{try{const d=await pide('/detalle/color/pedir',{v:V,quitar:fuera()});await daImagen(await(await fetch(d.img)).blob(),K.de+' para colorear.png','Dibujo copiado. Pégalo primero en Gemini con Ctrl+V')}catch(e){aviso(e.message,1)}};
+$('cop2').onclick=async()=>{if(!repetido())await daImagen(await hojaRef(),'referencia de color.png',RS.length>1?'Referencias copiadas en una sola imagen. Pégala después del dibujo':'Referencia copiada. Pégala después del dibujo')};
+$('cop3').onclick=async()=>{if(repetido())return;if(await copia({'text/plain':new Blob([PROMPTC()],{type:'text/plain'})}))aviso(RS.length?'Prompt copiado. Pégalo después de las dos imágenes':'Prompt copiado, sin referencia. Si quieres usar una, elígela en el paso a');else aviso('No pude copiar el prompt. Haz clic en la ventana y prueba otra vez',1)};
+async function subeCol(f){if(!f)return;aviso('Acomodando los colores…',0,1);const b=new FormData;b.append('archivo',f);b.append('datos',JSON.stringify({v:V,quitar:fuera()}));try{const j=await(await fetch('/detalle/color/subir',{method:'POST',headers:{'X-Ventana':YO},body:b})).json();if(j.error)throw Error(j.error);suelta();sp=null;K.hoja=true;dosUsos(j);act=(K.P[1]||K.P[0]).k;if(n!=-2)va(-2);else await calc();$('tit').scrollIntoView({block:'start'});aviso('Color en su lugar. Puedes cambiar un color tocando su círculo')}catch(e){aviso(e.message,1)}$('arch4').value=''}
+$('subc').onclick=()=>$('arch4').click();$('arch4').onchange=e=>subeCol(e.target.files[0]);$('uso').onchange=()=>{suelta();localStorage.usoColor=$('uso').value;if($('uso').value!=K.uso)voltea();sp=null;act=(K.P[1]||K.P[0]).k;calc()};$('quic').onclick=()=>{suelta();if(K.uso=='cual')voltea();K.hoja=false;calc()};$('mc').value=localStorage.modoColor||'capa';$('mc').onchange=()=>localStorage.modoColor=$('mc').value;
+// ----
+$('copi').onclick=async()=>{try{const d=await pideImagen(),b=await(await fetch(d.img)).blob();if(await copia({'image/png':b}))aviso('Imagen copiada. Pégala en Gemini con Ctrl+V');else{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=S.de+' para sombras.png';a.click();aviso('No pude copiarla, así que la descargué. Adjúntala en Gemini')}}catch(e){aviso(e.message,1)}};
+$('copp').onclick=async()=>{try{if(!S.color)await pideImagen();if(await copia({'text/plain':new Blob([PROMPT()],{type:'text/plain'})}))aviso('Prompt copiado. Pégalo en Gemini junto con la imagen');else aviso('No pude copiar el prompt. Haz clic en la ventana y prueba otra vez',1)}catch(e){aviso(e.message,1)}};
+async function subeSom(f){if(!f)return;aviso('Acomodando las sombras…',0,1);const b=new FormData;b.append('archivo',f);b.append('datos',JSON.stringify({v:V,quitar:fuera()}));try{const j=await(await fetch('/detalle/sombra/subir',{method:'POST',headers:{'X-Ventana':YO},body:b})).json();if(j.error)throw Error(j.error);S.hoja=true;if(n>=0)va(-1);else await calc();aviso('Sombras en su lugar. Si algo no te gusta, corrígelo aquí a mano')}catch(e){aviso(e.message,1)}$('arch3').value=''}
+$('subs').onclick=()=>$('arch3').click();$('arch3').onchange=e=>subeSom(e.target.files[0]);$('quis').onclick=()=>{S.hoja=false;calc()};$('mo').value=localStorage.modoSombra||'capa';$('mo').onchange=()=>localStorage.modoSombra=$('mo').value;$('fu').oninput=()=>{$('fo').textContent=$('fu').value+' %';pinta()};
+async function abre(f){if(!f)return;aviso('Abriendo…',0,1);const b=new FormData;b.append('archivo',f);try{const j=await(await fetch(SOLO?`/${MOD}/abrir`:'/detalle/abrir',{method:'POST',headers:{'X-Ventana':YO},body:b})).json();if(j.error)throw Error(j.error);aviso('');await trae()}catch(e){aviso(e.message,1)}$('arch').value=''}
+$('abrir').onclick=$('abrir0').onclick=()=>$('arch').click();$('como0').onclick=()=>guia(true);$('arch').onchange=e=>abre(e.target.files[0]);ondragover=e=>e.preventDefault();ondrop=e=>{e.preventDefault();const f=e.dataTransfer.files[0];(!glob(q())||/\.ps[db]$/i.test(f?.name)?abre:q()==S?subeSom:e.target.closest?.('#cg li')?.querySelector('#ref')?()=>ponRef([...e.dataTransfer.files]):subeCol)(f)};
+for(const m of['lazo','pluma','pincel'])$(m).onclick=()=>{suelta();modo=m;for(const o of['lazo','pluma','pincel'])$(o).className=m==o?'act':'';lista();pinta()};
+$('g').oninput=()=>{$('go').textContent=$('g').value;q()&&pinta()};$('r').oninput=()=>$('ro').textContent=+$('r').value?$('r').value+' %':'nada';
+$('otra').onclick=async()=>{if(!q())return;if(q()==K){const k=Math.max(...K.P.map(p=>p.k))+1;if(k>250)return;K.P.unshift({k,nombre:'#7F9CCB',c:'#7F9CCB'});act=k;lista();aviso('Toca su círculo para elegir el color y luego rodea la zona');return}const v=await pregunta('¿Qué otra parte quieres separar de '+q().nombre+'?','','Agregar parte');if(!v)return;const P=q().P,k=Math.max(...P.map(p=>p.k))+1;if(k>250)return;P.unshift({k,nombre:v,c:COL[(k-2)%8],tinta:/boca/i.test(v)});act=k;lista()};
+$('guardar').onclick=async()=>{suelta();$('guardar').disabled=true;aviso(SOLO?`Poniendo ${MOD=='color'?'el color':'la sombra'} en cada capa…`:'Cortando a tamaño completo…',0,1);try{const d=SOLO?await pide(`/${MOD}/guardar`,{v:V,sombra:pideSom(),color:pideCol(),quitar:fuera()}):await pide('/detalle/guardar',{v:V,relleno:$('r').value,sombra:pideSom(),color:pideCol(),piezas:Q.map(p=>({no:!!p.no,trazos:manda(p),ojos:ojos(p),partes:p.P.map(c=>({k:c.k,nombre:c.nombre,sub:c.junto?'':c.sub||'',tinta:!!c.tinta,junto:!!c.junto})).reverse()}))});aviso('');
+ const R=$('res');R.innerHTML='<h2></h2><p></p><div class="fila"><button class="pri" id="car">Abrir la carpeta</button><button id="vol">Volver a corregir</button></div><div class="g"></div>';R.firstChild.textContent='Guardado: '+d.archivo;R.children[1].textContent=SOLO?`${d.sombras==1?'Una capa':d.sombras+' capas'} con ${MOD=='color'?'color':'sombra'}${$(MOD=='color'?'mc':'mo').value=='pintada'?MOD=='color'?' pintado':' pintada':''}.${d.faltan?` En ${d.faltan} no se pudo pintar porque son de texto, forma u objeto inteligente, así que ahí va en una capa aparte.`:''} Lienzo de ${d.tam[0]} × ${d.tam[1]}.`:`${d.capas.length} capas${d.sombras||d.colores?' del dibujo':''}${d.colores?`${d.sombras?',':' y'} ${d.colores} de color`:''}${d.sombras?` y ${d.sombras} de sombra`:''}, en grupos. Lienzo de ${d.tam[0]} × ${d.tam[1]}.`;
+ if(d.tapadas?.length)R.children[1].textContent+=` Sin color porque otra capa las tapa por completo: ${d.tapadas.join(', ')}.`;
+ d.capas.reverse().forEach(c=>{const f=document.createElement('figure'),i=new Image,t=document.createElement('figcaption');i.src=c.img;i.alt=c.nombre;t.textContent=c.grupo?c.grupo+' / '+c.nombre:c.nombre;f.append(i,t);R.lastChild.append(f)});if(SOLO)R.querySelectorAll('.g,.g img').forEach(e=>e.style.cssText=e.matches('.g')?'display:block;max-width:900px':'height:auto;max-height:70vh');R.style.display='block';$('vol').onclick=()=>R.style.display='none';$('car').onclick=()=>pide('/carpeta')}catch(e){aviso(e.message,1)}lista()};
+const late=()=>pide('/vivo').catch(()=>aviso('El programa se apagó. Ciérralo y ábrelo otra vez.',1,1));late();setInterval(late,10000);
+if(SOLO){const cl=MOD=='color';document.title='Separador PSD - '+(cl?'Color':'Sombras');document.querySelector('h1').textContent=cl?'Color para PSD':'Sombras para PSD';if(cl){$('vanc').append($('van'));$('cuales').textContent='Capas que llevan color'}$('ini').innerHTML='<p>Abre un PSD que ya tengas separado en capas.</p>';$('guardar').textContent=cl?'Guardar PSD con color':'Guardar PSD con sombra';$('abrir').textContent='Abrir otro PSD';
+ $('vacio').querySelector('h2').textContent='Suelta aquí tu PSD';$('vacio').querySelector('p').textContent='Sirve cualquier PSD con capas, aunque no lo hayas hecho con este programa. Se guarda una copia y el original no cambia.';$('abrir0').textContent='Abrir PSD';
+ const I=document.querySelector('#guia .in');I.innerHTML=cl?`<div class="tit"><h2>Cómo ponerle color a un PSD</h2><button class="cierra">Cerrar</button></div><p>Sirve con cualquier PSD en RGB que ya esté en capas. El programa trabaja en una copia.</p><ol class="ps">
+<li><h3>Abre tu PSD</h3><p>Se usan las capas que estén visibles. Las ocultas se guardan igual, sin color.</p></li>
+<li><h3>Elige qué capas llevan color</h3><p>El fondo y las capas que ya vienen pintadas salen desmarcados. Lo desmarcado tampoco sale en la imagen para Gemini.</p></li>
+<li><h3>Elige la referencia</h3><p>Una imagen a color del mismo personaje, o de los colores que quieras. Si hay algo que Gemini deba respetar, escríbelo abajo.</p><p><b>¿Varios personajes?</b> Elige una imagen por cada uno, hasta 5, y pon su nombre y dónde está en tu dibujo. El programa las junta en una sola imagen y se lo explica a Gemini.</p></li>
+<li><h3>Pide el color a Gemini</h3><p>Pega en el mismo mensaje el <b>dibujo</b>, la <b>referencia</b> y el <b>prompt</b>, en ese orden. Descarga lo que te dé y súbelo con <b>Subir el dibujo coloreado</b>.</p></li>
+<li><h3>Corrige lo que haga falta</h3><ul><li>Toca el círculo de un color para cambiarlo en todo el dibujo.</li><li>Elige un color y rodea una zona para pintarla.</li></ul></li>
+<li><h3>Elige cómo queda y guarda</h3><ul><li><b>Igual a como la dio:</b> el dibujo queda como la imagen de Gemini, con sus líneas, y también cambia lo que era negro.</li><li><b>Solo el color, con mis líneas:</b> el color se multiplica sobre tu dibujo; lo negro sigue negro.</li><li><b>En capas aparte:</b> cada capa lleva encima su «Color …», recortada.</li><li><b>Pintado en el dibujo:</b> no agrega capas, pero ya no se puede quitar.</li></ul><p>La copia queda en la carpeta Salida.</p></li></ol><h2>Si algo sale mal</h2><dl><dt>El PSD ya tenía color encima</dt><dd>Se cambia por el nuevo en las capas marcadas. En las demás se queda.</dd><dt>El negro no cambió de color</dt><dd>Elige <b>Igual a como la dio</b>. Con la otra opción el color se multiplica y las zonas negras siguen negras.</dd><dt>Se ve algo borroso al acercarse</dt><dd>La imagen de Gemini es más chica que tu PSD. Con <b>Solo el color, con mis líneas</b> se conserva tu trazo.</dd><dt>Dice que la imagen no coincide</dt><dd>Gemini movió demasiado el dibujo. Pídelo otra vez en un chat nuevo y súbelo sin recortar.</dd><dt>Mezcló los colores de dos personajes</dt><dd>Hazlo por turnos: marca solo las capas de uno, ponle color y guarda. Abre esa copia, marca solo las del otro y repite.</dd></dl><p style="margin:26px 0 0"><button class="pri cierra">Entendido</button></p>`:`<div class="tit"><h2>Cómo ponerle sombra a un PSD</h2><button class="cierra">Cerrar</button></div><p>Sirve con cualquier PSD que ya esté en capas. El programa trabaja en una copia.</p><ol class="ps">
+<li><h3>Abre tu PSD</h3><p>Se usan las capas que estén visibles. Las ocultas se guardan igual, sin sombra.</p></li>
+<li><h3>Elige qué capas llevan sombra</h3><p>Si trae un fondo que llena la imagen, ya sale desmarcado. Quítale la marca también a lo que no quieras sombrear. Lo desmarcado tampoco sale en la imagen para Gemini.</p></li>
+<li><h3>Pide la sombra a Gemini</h3><p>Elige de dónde viene la luz, pulsa <b>Copiar imagen</b> y pégala en Gemini; luego haz lo mismo con <b>Copiar prompt</b>. Descarga lo que te dé y súbelo con <b>Subir la sombra</b>.</p><p>También puedes dibujarla aquí: <b>Sombra</b> agrega y <b>Luz</b> quita.</p></li>
+<li><h3>Elige cómo queda y guarda</h3><ul><li><b>En capas aparte:</b> cada capa lleva encima su «Sombra …». En After busca «Sombra» para apagarlas.</li><li><b>Pintada en el dibujo:</b> no agrega capas, pero ya no se puede quitar.</li></ul><p>La copia queda en la carpeta Salida.</p></li></ol><h2>Si algo sale mal</h2><dl><dt>El PSD ya tenía sombra</dt><dd>Si es una capa negra recortada sobre otra, el programa la reconoce y la cambia por la nueva.</dd><dt>Dice que la imagen no coincide</dt><dd>Sube lo que dio Gemini sin recortarlo, y con las mismas capas marcadas que cuando copiaste la imagen.</dd></dl><p style="margin:26px 0 0"><button class="pri cierra">Entendido</button></p>`;I.querySelectorAll('.cierra').forEach(b=>b.onclick=()=>guia(false))}
+onresize=()=>{encaja();mide()};$('g').oninput();$('r').oninput();mide();lista();trae();if(!localStorage['guia_'+YO[0]])guia(true);
+</script><style>
+/* --- version para celular --- */
+html,body{height:100%;overscroll-behavior:none}
+button,select{min-height:42px}input[type=checkbox]{width:22px;height:22px}input[type=range]{height:34px}
+.parte{height:auto;min-height:46px}.parte .f{min-width:40px}
+#volver{flex:none;padding:6px 12px}
+#asa{display:none}
+#res,#guia{position:fixed!important;z-index:8}#msj{position:fixed!important;bottom:auto!important;top:64px;width:max-content;max-width:92vw!important;pointer-events:none;z-index:9}
+#vista{left:8px;right:8px!important;top:8px!important;flex-wrap:wrap;justify-content:flex-end;background:none!important;pointer-events:none}
+#vista button{pointer-events:auto;background:var(--panel)!important}#vista button[aria-pressed=true],#vista button.on{background:var(--violeta)!important;color:#fff}
+#lado header{padding:8px 12px!important}
+@media(orientation:portrait){
+ body{flex-direction:column!important}
+ #zona{order:-1;flex:1!important;min-height:0;width:100%}
+ #lado{width:100%!important;height:48%;flex:none!important;min-height:0;border-top:1px solid var(--linea)}
+ body.grande #lado{height:76%}body.chico #lado{height:64px;overflow:hidden}
+ #asa{display:block;min-height:34px;padding:4px 14px;flex:none}
+ #guia .in{padding:18px!important}#guia ol.ps>li{grid-template-columns:38px 1fr!important}#guia ol.ps>li>figure{grid-column:2!important;grid-row:auto!important}#guia dl{display:block!important}
+ #res{padding:16px!important}
+}
+@media(orientation:landscape) and (max-height:560px){#lado{width:300px!important}h1{font-size:14px!important}}
+</style>
+<script>
+// --- version para celular ---
+(()=>{
+const A=window.Android;if(!A)return;
+const real=window.devicePixelRatio||1;Object.defineProperty(window,'devicePixelRatio',{get:()=>Math.min(real,1.5),configurable:true});
+const detallado=typeof trae=='function';
+navigator.clipboard||Object.defineProperty(navigator,'clipboard',{value:{}});
+navigator.clipboard.writeText=async t=>A.copiarTexto(t);
+if(typeof copia=='function')copia=async b=>{try{
+ if(b['text/plain']){A.copiarTexto(await(await b['text/plain']).text());return 1}
+ const im=await b['image/png'];const u=await new Promise((ok,mal)=>{const r=new FileReader;r.onload=()=>ok(r.result);r.onerror=mal;r.readAsDataURL(im)});A.compartirImagen(u);return 1}catch(e){return 0}};
+// la segunda ventana se abre desde aqui, cuando las piezas ya estan listas
+if(!detallado){const o=pide;pide=async(u,x)=>{const d=await o(u,x);if(u=='/ventana')A.verDetalle();return d}}
+const boton=(t,f)=>{const b=document.createElement('button');b.textContent=t;b.onclick=f;return b};
+const cab=document.querySelector('#lado header');
+if(detallado){const v=boton('‹',()=>A.volver());v.id='volver';v.title='Volver';cab.prepend(v)}
+// tamaño del panel: medio, grande, escondido
+const asa=boton('▲▼ Panel',()=>{const c=document.body.classList;if(c.contains('grande')){c.remove('grande');c.add('chico')}else if(c.contains('chico'))c.remove('chico');else c.add('grande');ajusta()});asa.id='asa';document.getElementById('lado').prepend(asa);
+const ajusta=()=>requestAnimationFrame(()=>{mide();encaja();pinta()});
+new ResizeObserver(ajusta).observe(document.getElementById('zona'));
+// mover con un dedo
+const barra=document.getElementById('vista');
+const mv=boton('Mover',()=>{esp=!esp;mv.classList.toggle('on',esp)});barra.append(mv);
+// la pluma sin teclado
+if(detallado){const tecla=k=>{if(q())teclaP({key:k,preventDefault(){}})};
+ const c=boton('Cerrar forma',()=>tecla('Enter')),x=boton('Borrar punto',()=>tecla('Delete'));barra.append(c,x);
+ const ver=()=>{c.hidden=x.hidden=modo!='pluma'};for(const m of['lazo','pluma','pincel'])$(m).addEventListener('click',ver);ver()}
+// dos dedos: acercar y mover la vista
+const dedos=new Map();let antes=null,dos=false;
+const medida=()=>{const[a,b]=[...dedos.values()],r=C.getBoundingClientRect();return{x:(a[0]+b[0])/2-r.left,y:(a[1]+b[1])/2-r.top,d:Math.hypot(a[0]-b[0],a[1]-b[1])||1}};
+const frena=e=>{e.stopImmediatePropagation();e.preventDefault()};
+addEventListener('pointerdown',e=>{if(e.target!==C||e.pointerType!='touch')return;dedos.set(e.pointerId,[e.clientX,e.clientY]);
+ if(dedos.size==2){dos=true;cur=null;pan=null;if(detallado){if(pl){pl.n.pop();if(!pl.n.length)pl=null}ar=null}else arr=null;antes=medida();pinta()}if(dos)frena(e)},true);
+addEventListener('pointermove',e=>{if(!dedos.has(e.pointerId))return;dedos.set(e.pointerId,[e.clientX,e.clientY]);if(!dos)return;frena(e);if(dedos.size!=2)return;const m=medida(),f=m.d/antes.d;ox=m.x-(antes.x-ox)*f;oy=m.y-(antes.y-oy)*f;z*=f;antes=m;pinta()},true);
+for(const t of['pointerup','pointercancel'])addEventListener(t,e=>{if(!dedos.delete(e.pointerId))return;if(dos)frena(e);if(!dedos.size)dos=false},true);
+ajusta();
+})();
+</script>
+</html>

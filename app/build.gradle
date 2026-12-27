@@ -1,0 +1,34 @@
+plugins {
+    id 'com.android.application'
+    id 'com.chaquo.python'
+}
+android {
+    namespace 'app.separador.psd'
+    compileSdk 35
+    defaultConfig {
+        applicationId 'app.separador.psd'
+        minSdk 29
+        targetSdk 34
+        versionCode 2
+        versionName '2.0'
+        ndk { abiFilters 'arm64-v8a' }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+chaquopy {
+    defaultConfig {
+        version '3.10'
+        pip {
+            install 'numpy==1.23.3'
+            install 'scipy==1.8.1'
+            install 'opencv-python==4.5.1.48'
+            install 'Pillow==11.0.0'
+            install 'flask==3.0.3'
+            install 'attrs==23.2.0'
+            install 'typing_extensions==4.12.2'
+        }
+    }
+}
