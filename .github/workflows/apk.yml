@@ -1,5 +1,7 @@
 name: Crear APK
 on: [push, workflow_dispatch]
+permissions:
+  contents: write
 jobs:
   apk:
     runs-on: ubuntu-latest
@@ -16,3 +18,12 @@ jobs:
         with:
           name: SeparadorPSD-apk
           path: app/build/outputs/apk/debug/app-debug.apk
+      - name: Criar release (uma vez por versao)
+        if: github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          V=$(sed -n "s/.*versionName '\(.*\)'.*/\1/p" app/build.gradle)
+          if gh release view "v$V" >/dev/null 2>&1; then echo "release v$V ja existe"; exit 0; fi
+          cp app/build/outputs/apk/debug/app-debug.apk "SeparadorPSD-$V.apk"
+          gh release create "v$V" "SeparadorPSD-$V.apk" --target "$GITHUB_SHA" --title "Separador PSD $V" --notes-file docs/release.md
